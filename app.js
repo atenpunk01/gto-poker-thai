@@ -7,15 +7,21 @@ document.addEventListener('DOMContentLoaded', () => {
   initPositionsTable();
   initPreflopMatrix();
   initMathCalculators();
+  initStreetTabs();
   initPostflopTextures();
+  initTurnRunoutLab();
+  initRiverBlockerLab();
+  initHandWalkthrough();
   initGtoTrainer();
 });
 
 // ---------------------------------------------------------
 // Helper: Render a Playing Card HTML
 // ---------------------------------------------------------
-function createCardHTML(rank, suitClass, suitSym, sizeClass = '') {
-  return `<div class="playing-card ${suitClass} ${sizeClass}"><span>${rank}</span><i>${suitSym}</i></div>`;
+function createCardHTML(rank, suitClass, suitSym, sizeClass = '', streetBadge = '') {
+  const newCls = streetBadge ? ' is-new-card' : '';
+  const dataAttr = streetBadge ? ` data-street="${streetBadge}"` : '';
+  return `<div class="playing-card ${suitClass} ${sizeClass}${newCls}"${dataAttr}><span>${rank}</span><i>${suitSym}</i></div>`;
 }
 
 // ---------------------------------------------------------
@@ -352,11 +358,36 @@ function initMathCalculators() {
 }
 
 // ---------------------------------------------------------
-// 4. Postflop Board Texture Explorer
+// 4. Postflop Street Switcher (Flop / Turn / River)
+// ---------------------------------------------------------
+function initStreetTabs() {
+  const tabs = document.querySelectorAll('#streetTabs .street-tab');
+  const panels = document.querySelectorAll('.street-panel');
+  if (!tabs.length) return;
+
+  function activateStreet(street) {
+    tabs.forEach(tab => {
+      const isActive = tab.dataset.street === street;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+    panels.forEach(panel => {
+      panel.classList.toggle('active', panel.id === `panel-${street}`);
+    });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => activateStreet(tab.dataset.street));
+  });
+}
+
+// ---------------------------------------------------------
+// 4A. Flop Board Texture Explorer
 // ---------------------------------------------------------
 function initPostflopTextures() {
   const tabs = document.querySelectorAll('#textureTabs .texture-btn');
   const viewer = document.getElementById('textureViewer');
+  if (!viewer) return;
 
   function renderTexture(key) {
     const data = TEXTURE_DATA[key];
@@ -412,13 +443,247 @@ function initPostflopTextures() {
 }
 
 // ---------------------------------------------------------
-// 5. Interactive GTO Decision Trainer
+// 4B. Turn Runout Analyzer Lab
+// ---------------------------------------------------------
+function initTurnRunoutLab() {
+  const tabs = document.querySelectorAll('#turnRunoutTabs .texture-btn');
+  const viewer = document.getElementById('turnRunoutViewer');
+  if (!viewer || typeof TURN_RUNOUT_DATA === 'undefined') return;
+
+  function renderTurn(key) {
+    const data = TURN_RUNOUT_DATA[key];
+    if (!data) return;
+
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.turn === key));
+
+    const flopHtml = TURN_BASE_FLOP.map(c => createCardHTML(c.r, c.s, c.sym)).join('');
+    const turnHtml = createCardHTML(data.card.r, data.card.s, data.card.sym, '', 'TURN');
+
+    const mixHtml = data.mix.map(seg =>
+      `<div class="seg ${seg.cls}" style="width:${seg.pct}%">${seg.pct >= 16 ? `${seg.label} (${seg.pct}%)` : `${seg.pct}%`}</div>`
+    ).join('');
+
+    viewer.innerHTML = `
+      <div class="tex-grid">
+        <div class="tex-board-display">
+          <span class="muted small-text">Flop J♠ 8♦ 4♣ + ใบ Turn (BTN vs BB)</span>
+          <div class="tex-cards-row">${flopHtml}${turnHtml}</div>
+          <div class="tex-strategy-badge">${data.badge}</div>
+          <div style="width:100%;">
+            <div class="solver-bar-label" style="margin-bottom:6px;">
+              <span>ความถี่ GTO ของ BTN บน Turn นี้</span>
+              <span class="mono muted">100%</span>
+            </div>
+            <div class="stacked-bar">${mixHtml}</div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:1.3rem; margin-bottom:8px;">${data.label}</h3>
+          <p class="card-desc" style="margin-bottom:14px;">${data.summary}</p>
+          <div class="adv-meters" style="margin: 12px 0 14px;">
+            <div class="adv-meter-row">
+              <label>
+                <span>BTN Advantage (ฝั่งบุก) vs BB Advantage (ฝั่งรับ)</span>
+                <strong class="mono ${data.btnAdv >= 55 ? 'emerald' : 'gold'}">BTN ${data.btnAdv}% • BB ${data.bbAdv}%</strong>
+              </label>
+              <div class="adv-track">
+                <div class="adv-fill" style="width:${data.btnAdv}%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="lab-buckets-grid">
+            <div class="bucket-box val">
+              <strong class="emerald">Bet Value</strong>
+              <p>${data.valueHands}</p>
+            </div>
+            <div class="bucket-box chk">
+              <strong class="blue">Check Back</strong>
+              <p>${data.checkHands}</p>
+            </div>
+            <div class="bucket-box blf">
+              <strong class="crimson">Semi-Bluff</strong>
+              <p>${data.bluffHands}</p>
+            </div>
+          </div>
+          <p class="math-explain" style="margin-top:10px;">${data.keyTakeaway}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => renderTurn(btn.dataset.turn));
+  });
+
+  renderTurn('brick');
+}
+
+// ---------------------------------------------------------
+// 4C. River Decision & Blocker Lab
+// ---------------------------------------------------------
+function initRiverBlockerLab() {
+  const tabs = document.querySelectorAll('#riverSpotTabs .texture-btn');
+  const viewer = document.getElementById('riverSpotViewer');
+  if (!viewer || typeof RIVER_SPOTS_DATA === 'undefined') return;
+
+  function renderRiver(key) {
+    const data = RIVER_SPOTS_DATA[key];
+    if (!data) return;
+
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.river === key));
+
+    const boardHtml = data.board.map((c, idx) =>
+      createCardHTML(c.r, c.s, c.sym, 'small', idx === 4 ? 'RIVER' : '')
+    ).join('');
+    const heroHtml = data.heroCards.map(c => createCardHTML(c.r, c.s, c.sym, 'tiny')).join('');
+
+    const mixHtml = data.mix.map(seg =>
+      `<div class="seg ${seg.cls}" style="width:${seg.pct}%">${seg.pct >= 14 ? `${seg.label} (${seg.pct}%)` : `${seg.pct}%`}</div>`
+    ).join('');
+
+    viewer.innerHTML = `
+      <div class="tex-grid">
+        <div class="tex-board-display">
+          <span class="muted small-text">${data.position}</span>
+          <div class="tex-cards-row">${boardHtml}</div>
+          <div class="lab-hero-strip">
+            <span class="hero-tag">HERO HAND</span>
+            <div class="mini-cards-pair">${heroHtml}</div>
+          </div>
+          <div class="tex-strategy-badge">${data.badge}</div>
+          <div style="width:100%;">
+            <div class="solver-bar-label" style="margin-bottom:6px;">
+              <span>GTO River Action Mix</span>
+              <span class="mono muted">${data.tag}</span>
+            </div>
+            <div class="stacked-bar">${mixHtml}</div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:1.3rem; margin-bottom:8px;">${data.label}</h3>
+          <p class="card-desc" style="margin-bottom:14px;">${data.summary}</p>
+          <div class="lab-buckets-grid two-col">
+            <div class="bucket-box val">
+              <strong class="emerald">✓ จุดเด่น / Positive Blocker</strong>
+              <p>${data.blockerGood}</p>
+            </div>
+            <div class="bucket-box blf">
+              <strong class="gold">★ จุดที่ต้องระวัง / เปรียบเทียบ</strong>
+              <p>${data.blockerAvoid}</p>
+            </div>
+          </div>
+          <p class="math-explain" style="margin-top:10px;">${data.mathNote}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => renderRiver(btn.dataset.river));
+  });
+
+  renderRiver('block_bet');
+}
+
+// ---------------------------------------------------------
+// 4D. Full Hand Walkthrough (Flop -> Turn -> River)
+// ---------------------------------------------------------
+function initHandWalkthrough() {
+  const stepBtns = document.querySelectorAll('#walkthroughStepper .step-pill');
+  const viewer = document.getElementById('walkthroughViewer');
+  if (!viewer || typeof HAND_WALKTHROUGH === 'undefined') return;
+
+  let currentStep = 0;
+
+  function renderStep(stepIdx) {
+    currentStep = stepIdx;
+    const step = HAND_WALKTHROUGH[stepIdx];
+    if (!step) return;
+
+    stepBtns.forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.step) === stepIdx);
+    });
+
+    const boardHtml = step.board.map((c, i) => {
+      let badge = '';
+      if (stepIdx === 1 && i === 3) badge = 'TURN';
+      if (stepIdx === 2 && i === 4) badge = 'RIVER';
+      return createCardHTML(c.r, c.s, c.sym, 'small', badge);
+    }).join('');
+
+    const heroHtml = step.heroCards.map(c => createCardHTML(c.r, c.s, c.sym, 'tiny')).join('');
+
+    viewer.innerHTML = `
+      <div class="walkthrough-grid">
+        <div class="tex-board-display">
+          <div class="wt-metrics">
+            <div class="wt-metric">
+              <span>POT</span>
+              <strong class="mono gold">${step.pot}</strong>
+            </div>
+            <div class="wt-metric">
+              <span>EFF STACK</span>
+              <strong class="mono">${step.stack}</strong>
+            </div>
+            <div class="wt-metric">
+              <span>SPR</span>
+              <strong class="mono emerald">${step.spr}</strong>
+            </div>
+          </div>
+          <div class="tex-cards-row">${boardHtml}</div>
+          <div class="lab-hero-strip">
+            <span class="hero-tag">HERO (BTN)</span>
+            <div class="mini-cards-pair">${heroHtml}</div>
+          </div>
+        </div>
+        <div>
+          <span class="pill pill-gold mono" style="margin-bottom:8px;">${step.street}</span>
+          <h4 style="font-size:1.2rem; margin-bottom:12px;">${step.subtitle}</h4>
+          <div class="wt-action-line">
+            <span class="wt-chip villain">Villain: ${step.villainAction}</span>
+            <span class="wt-chip hero">Hero: ${step.heroAction}</span>
+          </div>
+          <ul class="pos-tips" style="margin-top:8px;">
+            <li><strong>ภาพรวม Range:</strong> ${step.rangeNote}</li>
+            <li><strong>เหตุผลของแผนนี้:</strong> ${step.whyAction}</li>
+          </ul>
+          <div class="wt-nav-row">
+            ${stepIdx > 0 ? `<button type="button" class="btn btn-secondary btn-sm" id="wtPrevBtn">← ถนนก่อนหน้า</button>` : ''}
+            ${stepIdx < HAND_WALKTHROUGH.length - 1
+              ? `<button type="button" class="btn btn-primary btn-sm" id="wtNextBtn">ไปถนนถัดไป (${HAND_WALKTHROUGH[stepIdx + 1].street}) →</button>`
+              : `<button type="button" class="btn btn-secondary btn-sm" id="wtRestartBtn">ดูใหม่ตั้งแต่ Flop ↻</button>`
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    const prevBtn = document.getElementById('wtPrevBtn');
+    const nextBtn = document.getElementById('wtNextBtn');
+    const restartBtn = document.getElementById('wtRestartBtn');
+    if (prevBtn) prevBtn.addEventListener('click', () => renderStep(stepIdx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderStep(stepIdx + 1));
+    if (restartBtn) restartBtn.addEventListener('click', () => renderStep(0));
+  }
+
+  stepBtns.forEach(btn => {
+    btn.addEventListener('click', () => renderStep(Number(btn.dataset.step)));
+  });
+
+  renderStep(0);
+}
+
+// ---------------------------------------------------------
+// 5. Interactive GTO Decision Trainer (with Street Filters)
 // ---------------------------------------------------------
 function initGtoTrainer() {
+  let activeFilter = 'all';
+  let filteredScenarios = [...TRAINER_SCENARIOS];
   let idx = 0;
   let score = 0;
   let streak = 0;
 
+  const filterBtns = document.querySelectorAll('#trainerFilters .filter-chip');
   const qIndexEl = document.getElementById('qIndex');
   const qTotalEl = document.getElementById('qTotal');
   const qCatEl = document.getElementById('qCategory');
@@ -444,11 +709,32 @@ function initGtoTrainer() {
   const fbExpEl = document.getElementById('fbExplanation');
   const nextBtn = document.getElementById('nextQuestionBtn');
 
-  qTotalEl.textContent = TRAINER_SCENARIOS.length;
+  function applyFilter(filterKey) {
+    activeFilter = filterKey;
+    filteredScenarios = filterKey === 'all'
+      ? [...TRAINER_SCENARIOS]
+      : TRAINER_SCENARIOS.filter(s => s.street === filterKey);
+
+    idx = 0;
+    score = 0;
+    streak = 0;
+    scoreEl.textContent = '0';
+    streakEl.textContent = '🔥 Streak: 0';
+    qTotalEl.textContent = filteredScenarios.length;
+
+    filterBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filterKey);
+    });
+
+    loadScenario(0);
+  }
 
   function loadScenario(i) {
-    const s = TRAINER_SCENARIOS[i];
+    const s = filteredScenarios[i];
+    if (!s) return;
+
     qIndexEl.textContent = i + 1;
+    qTotalEl.textContent = filteredScenarios.length;
     qCatEl.textContent = s.category;
     vPosEl.textContent = s.villainPos;
     vStackEl.textContent = s.villainStack;
@@ -460,7 +746,12 @@ function initGtoTrainer() {
     if (s.board.length === 0) {
       boardEl.innerHTML = `<div class="preflop-tag">รอบ PREFLOP — ยังไม่เปิดไพ่กองกลาง</div>`;
     } else {
-      boardEl.innerHTML = s.board.map(c => createCardHTML(c.r, c.s, c.sym)).join('');
+      boardEl.innerHTML = s.board.map((c, cardIdx) => {
+        let badge = '';
+        if (s.board.length === 4 && cardIdx === 3) badge = 'TURN';
+        if (s.board.length === 5 && cardIdx === 4) badge = 'RIVER';
+        return createCardHTML(c.r, c.s, c.sym, '', badge);
+      }).join('');
     }
 
     heroCardsEl.innerHTML = s.heroCards.map(c => createCardHTML(c.r, c.s, c.sym, 'small')).join('');
@@ -482,7 +773,7 @@ function initGtoTrainer() {
       actionsEl.appendChild(btn);
     });
 
-    nextBtn.textContent = (i === TRAINER_SCENARIOS.length - 1) ? 'เริ่มฝึกใหม่อีกครั้ง ↻' : 'สถานการณ์ถัดไป →';
+    nextBtn.textContent = (i === filteredScenarios.length - 1) ? 'เริ่มฝึกใหม่อีกครั้ง ↻' : 'สถานการณ์ถัดไป →';
   }
 
   function handleAnswer(chosenId, scenario) {
@@ -519,7 +810,7 @@ function initGtoTrainer() {
   }
 
   nextBtn.addEventListener('click', () => {
-    if (idx === TRAINER_SCENARIOS.length - 1) {
+    if (idx === filteredScenarios.length - 1) {
       idx = 0;
       score = 0;
       streak = 0;
@@ -531,5 +822,31 @@ function initGtoTrainer() {
     loadScenario(idx);
   });
 
-  loadScenario(0);
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+  });
+
+  // Update counts on filter buttons dynamically
+  const counts = {
+    all: TRAINER_SCENARIOS.length,
+    preflop: TRAINER_SCENARIOS.filter(s => s.street === 'preflop').length,
+    flop: TRAINER_SCENARIOS.filter(s => s.street === 'flop').length,
+    turn: TRAINER_SCENARIOS.filter(s => s.street === 'turn').length,
+    river: TRAINER_SCENARIOS.filter(s => s.street === 'river').length
+  };
+  const labels = {
+    all: 'ทั้งหมด',
+    preflop: 'Preflop',
+    flop: 'Flop',
+    turn: 'Turn',
+    river: 'River'
+  };
+  filterBtns.forEach(btn => {
+    const key = btn.dataset.filter;
+    if (labels[key]) {
+      btn.textContent = `${labels[key]} (${counts[key]})`;
+    }
+  });
+
+  applyFilter('all');
 }

@@ -31,7 +31,7 @@
         <a href="#positions" class="nav-link">ตำแหน่งโต๊ะ</a>
         <a href="#preflop" class="nav-link">ตาราง Preflop</a>
         <a href="#math" class="nav-link">คณิตศาสตร์ MDF</a>
-        <a href="#postflop" class="nav-link">Postflop</a>
+        <a href="#postflop" class="nav-link">Flop • Turn • River</a>
         <a href="#trainer" class="nav-link nav-cta">ฝึกซ้อม GTO</a>
       </nav>
 
@@ -456,37 +456,265 @@
     </div>
   </section>
 
-  <!-- Section 5: Postflop Strategy (Board Texture & Polarization) -->
+  <!-- Section 5: Postflop Strategy (Flop • Turn • River Complete Curriculum) -->
   <section id="postflop" class="section">
     <div class="container">
       <div class="section-header">
-        <span class="section-kicker">บทที่ 5 • กลยุทธ์ POSTFLOP</span>
-        <h2>อ่านหน้าไพ่ (Board Texture) &amp; การเลือกขนาด Bet</h2>
-        <p>ใน GTO ขนาดการ C-Bet ไม่ได้ตายตัว แต่ขึ้นอยู่กับว่า <strong>ใครได้เปรียบช่วงไพ่ (Range Advantage)</strong> และ <strong>ใครมีไพ่ตอง/สเตรท/ฟลัชมากกว่า (Nut Advantage)</strong></p>
+        <span class="section-kicker">บทที่ 5 • กลยุทธ์ POSTFLOP ครบทั้ง 3 ถนน</span>
+        <h2>การเล่น Flop • Turn • River แบบ GTO</h2>
+        <p>เรียนรู้วิธีคิดที่เป็นระบบตั้งแต่ไพ่ 3 ใบแรกจนถึงใบสุดท้าย เลือกแต่ละถนนด้านล่างเพื่อศึกษา <strong>หลักการ GTO</strong> พร้อม <strong>ห้องทดลองจำลองสถานการณ์จริง</strong></p>
       </div>
 
-      <!-- Board Texture Selector -->
-      <div class="texture-tabs" id="textureTabs">
-        <button class="texture-btn active" data-texture="dry_high">
-          <span class="tex-name">Dry High Card</span>
-          <span class="tex-cards mono">A♠ 7♦ 2♣</span>
+      <!-- Street Switcher Tabs -->
+      <div class="street-switcher" id="streetTabs" role="tablist" aria-label="เลือกบทเรียน Flop Turn River">
+        <button type="button" class="street-tab active" data-street="flop" role="tab" aria-selected="true">
+          <span class="street-step mono">STREET 01</span>
+          <span class="street-name">FLOP</span>
+          <span class="street-sub">ไพ่ 3 ใบแรก • C-Bet &amp; Board Texture</span>
         </button>
-        <button class="texture-btn" data-texture="wet_conn">
-          <span class="tex-name">Wet Connected</span>
-          <span class="tex-cards mono">9♥ 8♥ 6♣</span>
+        <button type="button" class="street-tab" data-street="turn" role="tab" aria-selected="false">
+          <span class="street-step mono">STREET 02</span>
+          <span class="street-name">TURN</span>
+          <span class="street-sub">ใบที่ 4 • Barrel, Overbet &amp; Runouts</span>
         </button>
-        <button class="texture-btn" data-texture="paired">
-          <span class="tex-name">Paired Board</span>
-          <span class="tex-cards mono">K♦ K♠ 4♣</span>
-        </button>
-        <button class="texture-btn" data-texture="monotone">
-          <span class="tex-name">Monotone (3 ดอก)</span>
-          <span class="tex-cards mono">Q♠ 8♠ 3♠</span>
+        <button type="button" class="street-tab" data-street="river" role="tab" aria-selected="false">
+          <span class="street-step mono">STREET 03</span>
+          <span class="street-name">RIVER</span>
+          <span class="street-sub">ใบสุดท้าย • Value Sizing &amp; Blockers</span>
         </button>
       </div>
 
-      <div class="glass-card texture-viewer" id="textureViewer">
-        <!-- Populated by JS -->
+      <!-- ===================== PANEL 1: FLOP ===================== -->
+      <div class="street-panel active" id="panel-flop" role="tabpanel">
+        <!-- Flop Core Lessons -->
+        <div class="street-lesson-grid">
+          <div class="glass-card street-lesson-card highlight-emerald">
+            <div class="lesson-badge emerald">1. ฝั่งบุก (IP — C-Bet Strategy)</div>
+            <h4>อ่าน 3 ปัจจัยก่อนเลือกขนาด C-Bet</h4>
+            <p>ใน GTO ขนาดการ C-Bet บน Flop ขึ้นอยู่กับ <strong>Range Advantage</strong>, <strong>Nut Advantage</strong> และความแห้งของบอร์ด</p>
+            <ul class="pos-tips">
+              <li><strong>Bet เล็ก 25–33% (ความถี่สูง 70–90%):</strong> ใช้บนบอร์ดแห้งไพ่สูง (A-7-2, K-8-3) หรือบอร์ดคู่ (K-K-4) ที่ฝั่งเปิดได้เปรียบชัดเจน</li>
+              <li><strong>Bet ใหญ่ 66–75% (ความถี่ต่ำ-กลาง):</strong> ใช้บนบอร์ดที่มีตัวต่อ/ฟลัชดรอว์แต่เรามี Overpair/Sets ดีกว่า เพื่อเก็บ Value และปฏิเสธ Equity</li>
+              <li><strong>Check Back สูง (60%+):</strong> ใช้บนบอร์ดต่ำเชื่อมติดกัน (8-7-5, 9-8-6) ที่เอื้อประโยชน์ให้ BB มากกว่า</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-gold">
+            <div class="lesson-badge gold">2. ฝั่งรับ (OOP — BB Defense &amp; Check-Raise)</div>
+            <h4>Check ไปหาผู้เปิด &amp; โต้กลับด้วย Check-Raise</h4>
+            <p>เมื่ออยู่ OOP (เช่น BB) ควร <strong>Check เกือบ 100%</strong> ไปหาผู้เปิดเกม (Check to PFR) เพื่อไม่ให้ Range ที่เหลืออ่อนแอ แล้วแบ่งการป้องกันเป็น 3 ส่วน:</p>
+            <ul class="pos-tips">
+              <li><strong>Check-Call:</strong> ไพ่คู่กลาง-ล่าง, Top Pair Kicker กลาง, Backdoor Flush/Straight Draws เพื่อรักษาค่า MDF</li>
+              <li><strong>Check-Raise (Polarized):</strong> ใช้ไพ่แข็งแกร่งมาก (Two Pair, Sets) ผสมกับ Draw ที่มีความยืดหยุ่นสูง (Flush Draw, OESD, Gutshot + Backdoor)</li>
+              <li><strong>Donk Bet (ยิงนำ):</strong> ใช้เฉพาะบอร์ดต่ำมากที่ BB มี Nut Advantage ขาดลอย (เช่น 6-5-4, 7-5-4) ในความถี่ที่คัดกรองแล้ว</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-blue">
+            <div class="lesson-badge blue">3. การจัดกลุ่มไพ่บน Flop (4 Hand Buckets)</div>
+            <h4>จัดหมวดหมู่ไพ่ในมือทุกครั้งที่เปิด Flop</h4>
+            <p>วิธีคิดแบบโปร GTO คือแบ่งไพ่ในมือออกเป็น 4 กลุ่ม พร้อมดูค่า <strong>SPR</strong> (Stack-to-Pot Ratio):</p>
+            <ul class="pos-tips">
+              <li><strong class="emerald">Strong Value:</strong> Top Pair ดี+, Overpair, Two Pair, Set → สร้าง Pot (ใน 3-Bet Pot ที่ SPR ~4 พร้อม Commit ง่ายกว่า SRP ที่ SPR ~17)</li>
+              <li><strong class="blue">Medium / Showdown:</strong> Middle Pair, Weak Top Pair → ควบคุม Pot (Check Back / Check-Call)</li>
+              <li><strong class="crimson">Semi-Bluffs:</strong> Flush Draw, OESD, Combo Draw → Bet/Check-Raise เพื่อสร้าง Fold Equity</li>
+              <li><strong class="muted">Air / Trash:</strong> พลาดหมดไม่มี Backdoor → C-Bet เล็กเฉพาะบอร์ดได้เปรียบ หรือ Give Up</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Lab: Flop Board Texture Explorer -->
+        <div class="lab-header">
+          <div>
+            <span class="pill pill-emerald">FLOP INTERACTIVE LAB</span>
+            <h3>วิเคราะห์หน้าไพ่ Flop (Board Texture Explorer)</h3>
+          </div>
+          <span class="muted small-text">คลิกเปลี่ยนหน้าไพ่เพื่อดูความได้เปรียบ Range / Nuts และวิธีรับมือของ BB</span>
+        </div>
+
+        <div class="texture-tabs" id="textureTabs">
+          <button type="button" class="texture-btn active" data-texture="dry_high">
+            <span class="tex-name">Dry High Card</span>
+            <span class="tex-cards mono">A♠ 7♦ 2♣</span>
+          </button>
+          <button type="button" class="texture-btn" data-texture="wet_conn">
+            <span class="tex-name">Wet Connected</span>
+            <span class="tex-cards mono">9♥ 8♥ 6♣</span>
+          </button>
+          <button type="button" class="texture-btn" data-texture="paired">
+            <span class="tex-name">Paired Board</span>
+            <span class="tex-cards mono">K♦ K♠ 4♣</span>
+          </button>
+          <button type="button" class="texture-btn" data-texture="monotone">
+            <span class="tex-name">Monotone (3 ดอก)</span>
+            <span class="tex-cards mono">Q♠ 8♠ 3♠</span>
+          </button>
+        </div>
+
+        <div class="glass-card texture-viewer" id="textureViewer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ===================== PANEL 2: TURN ===================== -->
+      <div class="street-panel" id="panel-turn" role="tabpanel">
+        <!-- Turn Core Lessons -->
+        <div class="street-lesson-grid">
+          <div class="glass-card street-lesson-card highlight-gold">
+            <div class="lesson-badge gold">1. จุดเปลี่ยนสู่ Polarization</div>
+            <h4>ลดความถี่ Bet แต่เพิ่มขนาดให้ใหญ่ขึ้น</h4>
+            <p>เมื่อคู่แข่ง Call Flop แล้ว ไพ่ขยะของเขาหายไปหมด เหลือแต่คู่และ Draw ที่แข็งแรงขึ้น GTO บน Turn จึงเปลี่ยนจาก Bet เล็กกว้างๆ มาเป็น <strong>Bet ขนาดใหญ่ขึ้น (66% – 150%)</strong></p>
+            <ul class="pos-tips">
+              <li><strong>ไพ่กลางๆ (Medium Pair):</strong> หยุด Bet แล้วย้ายไป Check Back เพื่อ Pot Control และเป็น Bluff Catcher บน River</li>
+              <li><strong>เลือก Bluff ที่มี Equity:</strong> บน Turn ยังเหลือไพ่อีก 1 ใบ Bluff ที่ดีที่สุดคือ Draw ที่มี 8–15 Outs (Flush Draw, OESD, Overcards + Gutshot)</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-crimson">
+            <div class="lesson-badge raise">2. อาวุธลับ: Turn Overbet (125–150%)</div>
+            <h4>เมื่อไรควรยิง Overbet บน Turn?</h4>
+            <p>Overbet ไม่ใช่การเล่นมั่ว แต่คือท่าไม้ตายของ GTO เมื่อเกิด 2 เงื่อนไขพร้อมกัน:</p>
+            <ul class="pos-tips">
+              <li><strong>Nut Advantage สูงมาก:</strong> ฝั่งเรามี Overpair, Sets และ Top Two Pair ครบ ในขณะที่คู่แข่งเป็น <strong>Capped Range</strong> (มัก Check-Raise ไพ่แรงไปแล้วตั้งแต่ Flop)</li>
+              <li><strong>Turn ออกใบตาย (Brick):</strong> ไพ่ที่ไม่ทำให้ Draw ติด (เช่น 2♥, 3♣) ทำให้โครงสร้าง Range ยังคงเดิม เรายิง 125–150% เพื่อบีบให้ Top/Middle Pair คู่แข่งเล่นลำบากที่สุด</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-blue">
+            <div class="lesson-badge blue">3. Double Barrel vs Delayed C-Bet</div>
+            <h4>ประเมินใบ Turn ก่อนตัดสินใจทุกครั้ง</h4>
+            <p>ไพ่ใบที่ 4 เปลี่ยนเจ้าของความได้เปรียบได้ในพริบตา แยกให้ขาด 2 สถานการณ์หลัก:</p>
+            <ul class="pos-tips">
+              <li><strong>Double Barrel (ยิงต่อ):</strong> ยิงความถี่สูงเมื่อ Turn ออก <strong>Overcard สูง (A, K)</strong> หรือ <strong>Brick</strong> ที่ช่วยรักษาความได้เปรียบฝั่งเรา</li>
+              <li><strong>เหยียบเบรก Check Back:</strong> เมื่อ Turn <strong>ประกบคู่กลาง/ล่าง</strong> (ช่วย BB ติด Trips) หรือ <strong>ครบ Straight/Flush</strong> (ช่วย Calling Range ของ BB)</li>
+              <li><strong>Delayed C-Bet / Probe Bet:</strong> หาก Flop Check-Check แล้ว Turn ออกไพ่เข้าทาง Range เรา ให้ยิง 50–75% เพื่อชิง Pot คืนทันที</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Lab: Turn Runout Analyzer -->
+        <div class="lab-header">
+          <div>
+            <span class="pill pill-gold">TURN INTERACTIVE LAB</span>
+            <h3>จำลองใบ Turn ที่เปลี่ยนเกม (Turn Runout Analyzer)</h3>
+          </div>
+          <span class="muted small-text">สถานการณ์ตั้งต้น: BTN เปิด → BB Call • Flop <strong>J♠ 8♦ 4♣</strong> (BTN C-Bet 33%, BB Call) → BB Check บน Turn</span>
+        </div>
+
+        <div class="texture-tabs" id="turnRunoutTabs">
+          <button type="button" class="texture-btn active" data-turn="brick">
+            <span class="tex-name">ใบตาย (Brick)</span>
+            <span class="tex-cards mono">Turn: 2♥</span>
+          </button>
+          <button type="button" class="texture-btn" data-turn="overcard">
+            <span class="tex-name">Overcard ฝั่งบุก</span>
+            <span class="tex-cards mono">Turn: A♣</span>
+          </button>
+          <button type="button" class="texture-btn" data-turn="paired">
+            <span class="tex-name">คู่กลางประกบ</span>
+            <span class="tex-cards mono">Turn: 8♠</span>
+          </button>
+          <button type="button" class="texture-btn" data-turn="completing">
+            <span class="tex-name">ครบตัวเรียง (Draw Hit)</span>
+            <span class="tex-cards mono">Turn: T♥</span>
+          </button>
+        </div>
+
+        <div class="glass-card texture-viewer" id="turnRunoutViewer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ===================== PANEL 3: RIVER ===================== -->
+      <div class="street-panel" id="panel-river" role="tabpanel">
+        <!-- River Core Lessons -->
+        <div class="street-lesson-grid">
+          <div class="glass-card street-lesson-card highlight-emerald">
+            <div class="lesson-badge emerald">1. กฎเหล็ก Static Equity</div>
+            <h4>ไม่มีไพ่ให้ลุ้นอีกต่อไป — Bet แค่ 2 เหตุผล</h4>
+            <p>บน River ไพ่ทุกมือถูกตัดสินความแข็งแกร่งตายตัวแล้ว (ไม่มี Semi-Bluff อีกต่อไป) การ Bet จึงมีแค่ 2 วัตถุประสงค์เท่านั้น:</p>
+            <ul class="pos-tips">
+              <li><strong>Value Bet:</strong> ต้องมั่นใจว่าคู่แข่งมีไพ่ที่แย่กว่าเรามากพอที่จะ Call (&gt;50% ของ Calling Range คู่แข่ง)</li>
+              <li><strong>Pure Bluff:</strong> เปลี่ยนไพ่ที่แพ้ Showdown 100% มา Bluff โดยคำนวณสัดส่วน <strong>Value : Bluff</strong> ตาม Sizing (เชื่อมโยงกับบทที่ 4)</li>
+              <li><strong>ห้าม Bet ไพ่กลางๆ มั่วๆ:</strong> ไพ่ที่มี Showdown Value ปานกลาง (Bluff Catcher) ควร Check เพื่อไม่ให้เสียเงินฟรีเวลาโดน Raise</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-gold">
+            <div class="lesson-badge gold">2. เลือกขนาด Bet บน River (3 Sizing Gears)</div>
+            <h4>Block Bet • Standard • Polarized Overbet</h4>
+            <p>ผู้เล่นระดับโปรไม่ใช้ขนาด Bet เดียวตลอด แต่เลือกเกียร์ให้ตรงกับโครงสร้าง Range:</p>
+            <ul class="pos-tips">
+              <li><strong>Block Bet (25–33% Pot):</strong> ใช้เก็บ <strong>Thin Value</strong> จากคู่กลาง-ล่าง และป้องกันคู่แข่งยิง Overbet กดดันตอนเราอยู่ OOP</li>
+              <li><strong>Standard Bet (66–75% Pot):</strong> ใช้เก็บ Value จาก Top Pair ดี / Two Pair ที่ต้องการสัดส่วน Value 70% : Bluff 30%</li>
+              <li><strong>Overbet (125–200% Pot):</strong> ใช้เมื่อถือ <strong>Nuts</strong> ผสม Bluffs (35–40%) เพื่อทำกำไรสูงสุดจาก Capped Range ของคู่แข่ง</li>
+            </ul>
+          </div>
+
+          <div class="glass-card street-lesson-card highlight-crimson">
+            <div class="lesson-badge raise">3. ศิลปะของ Blockers (หัวใจ River GTO)</div>
+            <h4>บล็อกไพ่ Value • อย่าบล็อกไพ่ Bluff</h4>
+            <p>เมื่อ Equity ของมือในกลุ่มเดียวกันใกล้เคียงกัน <strong>Blocker</strong> คือตัวตัดสินว่าไพ่ใบไหนควร Bluff หรือ Call:</p>
+            <ul class="pos-tips">
+              <li><strong>ตอนเลือกไพ่ Bluff:</strong> อยากถือไพ่ที่ <strong>บล็อก Calling Range (Nuts)</strong> ของคู่แข่ง เช่น ถือ <span class="inline-card">A♠</span> บนบอร์ดครบโพดำ 3 ใบ และไม่ถือไพ่ที่ไปบล็อก Folding Range</li>
+              <li><strong>ตอนเลือกไพ่ Call (Bluff Catch):</strong> อยากถือไพ่ที่ <strong>บล็อก Value Bet</strong> ของคู่แข่ง และ <strong>ห้ามบล็อก Missed Draws</strong> ที่คู่แข่งนำมา Bluff!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Lab: River Decision & Blocker Lab -->
+        <div class="lab-header">
+          <div>
+            <span class="pill pill-blue">RIVER INTERACTIVE LAB</span>
+            <h3>ห้องทดลอง River Sizing &amp; Blockers</h3>
+          </div>
+          <span class="muted small-text">เลือกสถานการณ์ River ระดับโปร เพื่อดูการเลือก Sizing และผลของ Positive / Negative Blocker</span>
+        </div>
+
+        <div class="texture-tabs" id="riverSpotTabs">
+          <button type="button" class="texture-btn active" data-river="block_bet">
+            <span class="tex-name">Block Bet 33%</span>
+            <span class="tex-cards mono">Thin Value • K♦T♦</span>
+          </button>
+          <button type="button" class="texture-btn" data-river="overbet_bluff">
+            <span class="tex-name">Overbet Bluff 150%</span>
+            <span class="tex-cards mono">Nut Blocker • A♠7♥</span>
+          </button>
+          <button type="button" class="texture-btn" data-river="bluff_catcher">
+            <span class="tex-name">Bluff Catcher</span>
+            <span class="tex-cards mono">Unblock Draws • A♣T♦</span>
+          </button>
+          <button type="button" class="texture-btn" data-river="check_raise">
+            <span class="tex-name">River Check-Raise</span>
+            <span class="tex-cards mono">Polarized • 7♦7♥</span>
+          </button>
+        </div>
+
+        <div class="glass-card texture-viewer" id="riverSpotViewer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ===================== FULL HAND WALKTHROUGH: FLOP -> TURN -> RIVER ===================== -->
+      <div class="walkthrough-card glass-card">
+        <div class="walkthrough-head">
+          <div>
+            <span class="pill pill-emerald">CASE STUDY • เชื่อมโยงทั้ง 3 ถนน</span>
+            <h3>จำลองการคิดต่อเนื่อง: Flop → Turn → River (BTN vs BB • 100 BB)</h3>
+            <p class="muted small-text">ดูว่าแผนการเล่น GTO เปลี่ยนจาก Small C-Bet บน Flop → Overbet Semi-Bluff บน Turn → Overbet Value บน River อย่างไรตามค่า Pot และ SPR</p>
+          </div>
+          <div class="walkthrough-stepper" id="walkthroughStepper">
+            <button type="button" class="step-pill active" data-step="0">1. Flop</button>
+            <span class="step-arrow">→</span>
+            <button type="button" class="step-pill" data-step="1">2. Turn</button>
+            <span class="step-arrow">→</span>
+            <button type="button" class="step-pill" data-step="2">3. River</button>
+          </div>
+        </div>
+
+        <div class="walkthrough-body" id="walkthroughViewer">
+          <!-- Populated dynamically by JS -->
+        </div>
       </div>
 
       <!-- Polarized vs Linear Range Concept -->
@@ -512,7 +740,7 @@
             <div class="dist-bar mid" style="height: 45%"><span>กลาง</span></div>
             <div class="dist-bar low" style="height: 15%"><span>อ่อน</span></div>
           </div>
-          <p>ใช้เมื่อ <strong>Bet ขนาดเล็ก (25% - 33% Pot)</strong> หรือตอน 3-Bet จากตำแหน่งที่มี Advantage เพื่อเก็บมูลค่าจากไพ่กลางๆ ของคู่แข่ง</p>
+          <p>ใช้เมื่อ <strong>Bet ขนาดเล็ก (25% - 33% Pot)</strong> เช่น Range C-Bet บน Flop หรือ Block Bet บน River เพื่อเก็บมูลค่าจากไพ่กลางๆ ของคู่แข่ง</p>
         </div>
       </div>
     </div>
@@ -524,14 +752,23 @@
       <div class="section-header">
         <span class="section-kicker">บทที่ 6 • โต๊ะฝึกซ้อมภาคปฏิบัติ</span>
         <h2>GTO Decision Trainer — ทดสอบการตัดสินใจ</h2>
-        <p>จำลองสถานการณ์จริงที่พบบ่อยในเกม 6-Max (100 BB) เลือกการกระทำที่ถูกต้องตามหลัก GTO พร้อมคำอธิบายเชิงลึกทุกข้อ</p>
+        <p>จำลองสถานการณ์จริงที่พบบ่อยในเกม 6-Max (100 BB) ครบทั้ง <strong>Preflop, Flop, Turn และ River</strong> พร้อมคำอธิบายเชิงลึกทุกข้อ</p>
+      </div>
+
+      <!-- Street Filter Bar -->
+      <div class="trainer-filters" id="trainerFilters">
+        <button type="button" class="filter-chip active" data-filter="all">ทั้งหมด (10)</button>
+        <button type="button" class="filter-chip" data-filter="preflop">Preflop</button>
+        <button type="button" class="filter-chip" data-filter="flop">Flop</button>
+        <button type="button" class="filter-chip" data-filter="turn">Turn</button>
+        <button type="button" class="filter-chip" data-filter="river">River</button>
       </div>
 
       <div class="trainer-shell glass-card">
         <!-- Top Status Bar -->
         <div class="trainer-topbar">
           <div class="trainer-progress">
-            <span>สถานการณ์ที่ <strong id="qIndex" class="mono">1</strong> / <span id="qTotal" class="mono">6</span></span>
+            <span>สถานการณ์ที่ <strong id="qIndex" class="mono">1</strong> / <span id="qTotal" class="mono">10</span></span>
             <span class="pill pill-gold" id="qCategory">Preflop 3-Bet</span>
           </div>
           <div class="trainer-score">
@@ -614,6 +851,7 @@
         <a href="#fundamentals">พื้นฐาน GTO</a>
         <a href="#preflop">ตาราง Preflop</a>
         <a href="#math">คณิตศาสตร์ MDF</a>
+        <a href="#postflop">Flop • Turn • River</a>
         <a href="#trainer">GTO Trainer</a>
       </div>
     </div>
