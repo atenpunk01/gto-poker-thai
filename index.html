@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTO Poker Academy TH — เรียนรู้โป๊กเกอร์ระดับโปรด้วย Game Theory Optimal</title>
+  <meta name="description" content="เว็บไซต์สอนการเล่นโป๊กเกอร์แบบ GTO (Game Theory Optimal) ภาษาไทย พร้อมตาราง Preflop 13x13, เครื่องคำนวณ MDF/Pot Odds, วิเคราะห์ Board Texture และโต๊ะฝึกซ้อม GTO Trainer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Glows -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-icon" aria-hidden="true">♠</span>
+        <div class="brand-text">
+          <span class="brand-title">GTO POKER <span class="gold">ACADEMY</span></span>
+          <span class="brand-sub">สถาบันสอนโป๊กเกอร์เชิงทฤษฎีเกม</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#fundamentals" class="nav-link">พื้นฐาน GTO</a>
+        <a href="#positions" class="nav-link">ตำแหน่งโต๊ะ</a>
+        <a href="#preflop" class="nav-link">ตาราง Preflop</a>
+        <a href="#math" class="nav-link">คณิตศาสตร์ MDF</a>
+        <a href="#postflop" class="nav-link">Postflop</a>
+        <a href="#trainer" class="nav-link nav-cta">ฝึกซ้อม GTO</a>
+      </nav>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="เปิดเมนู">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          คู่มือเรียน GTO ภาษาไทยแบบ Interactive
+        </div>
+        <h1>
+          เข้าใจโป๊กเกอร์ระดับโลกด้วย
+          <span class="gradient-text">Game Theory Optimal</span>
+        </h1>
+        <p class="hero-desc">
+          เลิกเล่นตามความรู้สึก แล้วเปลี่ยนมาใช้คณิตศาสตร์และกลยุทธ์ที่ไม่มีใครเจาะทางได้ 
+          เรียนรู้ตั้งแต่พื้นฐาน ตำแหน่งโต๊ะ ตาราง Preflop 13×13, การคำนวณ MDF &amp; Pot Odds 
+          ไปจนถึงการฝึกตัดสินใจบนโต๊ะจำลองจริง
+        </p>
+        <div class="hero-actions">
+          <a href="#preflop" class="btn btn-primary">
+            <span>สำรวจตาราง Preflop 13×13</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#trainer" class="btn btn-secondary">
+            <span>ทดลองเล่น GTO Trainer</span>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num mono">169</span>
+            <span class="stat-label">รูปแบบไพ่ Preflop</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num mono">6-Max</span>
+            <span class="stat-label">มาตรฐาน 100 BB</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num mono">100%</span>
+            <span class="stat-label">อธิบายภาษาไทยเข้าใจง่าย</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual: Mini Interactive GTO Table Card -->
+      <div class="hero-visual">
+        <div class="solver-showcase glass-card">
+          <div class="showcase-header">
+            <div class="showcase-title">
+              <span class="live-dot"></span>
+              GTO Solver Preview — BTN vs BB (100 BB)
+            </div>
+            <span class="pill pill-emerald mono">EV +2.84 BB</span>
+          </div>
+
+          <!-- Felt Mini Table -->
+          <div class="mini-table">
+            <div class="mini-pot">
+              <span class="mini-pot-label">POT</span>
+              <span class="mini-pot-val mono">6.5 BB</span>
+            </div>
+            <div class="mini-board">
+              <div class="playing-card spade"><span>A</span><i>♠</i></div>
+              <div class="playing-card diamond"><span>8</span><i>♦</i></div>
+              <div class="playing-card club"><span>3</span><i>♣</i></div>
+            </div>
+            <div class="mini-hero-hand">
+              <span class="hero-tag">HERO (BTN)</span>
+              <div class="mini-cards-pair">
+                <div class="playing-card heart small"><span>A</span><i>♥</i></div>
+                <div class="playing-card heart small"><span>5</span><i>♥</i></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solver Frequency Bars -->
+          <div class="solver-bars">
+            <div class="solver-bar-label">
+              <span>ความถี่ที่เหมาะสมตาม GTO (Strategy Mix)</span>
+              <span class="mono muted">RNG: 0-100</span>
+            </div>
+            <div class="stacked-bar">
+              <div class="seg seg-raise" style="width: 72%">Bet 33% (72%)</div>
+              <div class="seg seg-call" style="width: 28%">Check (28%)</div>
+            </div>
+            <div class="solver-insight">
+              <span class="insight-icon">💡</span>
+              <p>บอร์ด <strong>A-8-3 Rainbow</strong> ให้ <strong>Range Advantage</strong> สูงมากกับฝั่ง BTN จึงควร C-Bet ขนาดเล็ก (33% Pot) ด้วยความถี่สูง</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: GTO Fundamentals -->
+  <section id="fundamentals" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 1 • แนวคิดหลัก</span>
+        <h2>GTO คืออะไร? ทำไมผู้เล่นระดับโลกถึงต้องรู้</h2>
+        <p>เปรียบเทียบการเล่นแบบ <strong>GTO (ทฤษฎีเกมสมดุล)</strong> กับ <strong>Exploitative (การจับทางคู่แข่ง)</strong> และ 3 เสาหลักที่ทำให้คุณเล่นได้อย่างมีระบบ</p>
+      </div>
+
+      <!-- Comparison Interactive Toggle -->
+      <div class="compare-grid">
+        <div class="glass-card compare-card highlight-emerald">
+          <div class="card-top">
+            <div class="icon-box emerald">⚖️</div>
+            <div>
+              <h3>GTO (Game Theory Optimal)</h3>
+              <span class="subtitle">กลยุทธ์สมดุลแบบ Nash Equilibrium</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            คือการเล่นที่มีความสมดุลระหว่าง <strong>Value Bet (ไพ่จริง)</strong> และ <strong>Bluff (ไพ่หลอก)</strong> อย่างสมบูรณ์แบบ จนถึงจุดที่แม้คู่แข่งจะรู้แผนของเราทั้งหมด ก็ไม่สามารถหาทางเอาเปรียบเราได้ในระยะยาว
+          </p>
+          <ul class="feature-list">
+            <li><span class="check">✓</span> ป้องกันการถูกอ่านทาง (Unexploitable)</li>
+            <li><span class="check">✓</span> เป็น "เข็มทิศมาตรฐาน" เมื่อเจอกับคู่แข่งที่เก่งหรือไม่รู้จัก</li>
+            <li><span class="check">✓</span> ใช้ความถี่ผสม (Mixed Strategy) เพื่อไม่ให้ Range อ่อนแอ</li>
+          </ul>
+        </div>
+
+        <div class="glass-card compare-card highlight-gold">
+          <div class="card-top">
+            <div class="icon-box gold">🎯</div>
+            <div>
+              <h3>Exploitative Play</h3>
+              <span class="subtitle">กลยุทธ์ปรับตัวเพื่อเจาะจุดอ่อนคู่แข่ง</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            คือการจงใจ "เบี่ยงเบนออกจาก GTO" เพื่อทำกำไรสูงสุดจากข้อผิดพลาดของคู่แข่ง เช่น ถ้าคู่แข่งหมอบบ่อยเกินไป เราจะ Bluff มากขึ้น หรือถ้าคู่แข่งชอบ Call ทุกอย่าง เราจะเลิก Bluff แล้ว Value Bet หนักขึ้น
+          </p>
+          <ul class="feature-list">
+            <li><span class="check gold">★</span> ทำกำไร (EV) ได้สูงกว่า GTO เมื่อเจอกับผู้เล่นที่มีจุดอ่อนชัดเจน</li>
+            <li><span class="check gold">★</span> ต้องรู้พื้นฐาน GTO ก่อน จึงจะรู้ว่าคู่แข่ง "เล่นผิดตรงไหน"</li>
+            <li><span class="check gold">★</span> เสี่ยงถูกโต้กลับ หากคู่แข่งปรับตัวตามทัน</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3 Pillars of GTO -->
+      <div class="pillars-grid">
+        <div class="glass-card pillar-card">
+          <div class="pillar-num mono">01</div>
+          <h4>คิดเป็น "Range" ไม่ใช่ไพ่ใบเดียว</h4>
+          <p>ใน GTO เราไม่ถามแค่ว่า "ถือ KQ ควรทำอะไร" แต่ถามว่า "ในกลุ่มไพ่ทั้งหมดที่เรามาถึงจุดนี้ ไพ่ชุดไหนควร Bet, Check หรือ Fold เพื่อรักษาความสมดุล"</p>
+        </div>
+        <div class="glass-card pillar-card">
+          <div class="pillar-num mono">02</div>
+          <h4>EV (Expected Value) เหนือผลลัพธ์ระยะสั้น</h4>
+          <p>การตัดสินใจที่ดีไม่ได้วัดว่าตานั้นชนะหรือแพ้ แต่วัดว่าหากเล่นสถานการณ์เดิมซ้ำ 10,000 ครั้ง ค่าเฉลี่ยกำไรเป็นบวก (+EV) หรือไม่</p>
+        </div>
+        <div class="glass-card pillar-card">
+          <div class="pillar-num mono">03</div>
+          <h4>Blockers &amp; Mixed Strategy</h4>
+          <p>ไพ่ในมือเราช่วย "บล็อก" ไพ่ดีของคู่แข่งได้ เช่น ถือ <span class="inline-card red">A♥</span> เมื่อบอร์ดมีหัวใจ 3 ใบ ทำให้คู่แข่งมีโอกาสน้อยลงที่จะถือ Nut Flush จึงเหมาะนำมา Bluff</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: 6-Max Positions Interactive Table -->
+  <section id="positions" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 2 • ตำแหน่งบนโต๊ะ</span>
+        <h2>ตำแหน่งคืออำนาจ (Position is Power)</h2>
+        <p>คลิกที่แต่ละตำแหน่งบนโต๊ะ 6-Max ด้านล่าง เพื่อดูอัตราการเปิดไพ่ (RFI) และบทบาทเชิงกลยุทธ์ในแต่ละตำแหน่ง</p>
+      </div>
+
+      <div class="position-layout">
+        <!-- Interactive Oval Poker Table -->
+        <div class="poker-table-wrapper">
+          <div class="poker-table-felt">
+            <div class="table-center-logo">
+              <span class="table-brand">6-MAX GTO</span>
+              <span class="table-sub">คลิกเลือกตำแหน่ง</span>
+            </div>
+
+            <!-- 6 Seats -->
+            <button class="seat seat-utg" data-pos="UTG">
+              <span class="seat-name">UTG</span>
+              <span class="seat-pct mono">~18%</span>
+            </button>
+            <button class="seat seat-hj" data-pos="HJ">
+              <span class="seat-name">HJ</span>
+              <span class="seat-pct mono">~23%</span>
+            </button>
+            <button class="seat seat-co" data-pos="CO">
+              <span class="seat-name">CO</span>
+              <span class="seat-pct mono">~30%</span>
+            </button>
+            <button class="seat seat-btn active" data-pos="BTN">
+              <span class="dealer-chip">D</span>
+              <span class="seat-name">BTN</span>
+              <span class="seat-pct mono">~45%</span>
+            </button>
+            <button class="seat seat-sb" data-pos="SB">
+              <span class="seat-name">SB</span>
+              <span class="seat-pct mono">~42%</span>
+            </button>
+            <button class="seat seat-bb" data-pos="BB">
+              <span class="seat-name">BB</span>
+              <span class="seat-pct mono">Defend</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Position Detail Panel -->
+        <div class="glass-card position-detail" id="positionDetail">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive 13x13 Preflop Range Matrix -->
+  <section id="preflop" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 3 • ตารางไพ่ PREFLOP</span>
+        <h2>ตาราง GTO Preflop Range 13×13</h2>
+        <p>
+          เลือกตำแหน่งเพื่อดูช่วงไพ่ที่ควรเล่นในเกม 6-Max (100 BB) <strong>คลิกหรือชี้เมาส์ที่ไพ่แต่ละช่อง</strong> เพื่อดูความถี่แบบละเอียดและเหตุผลเชิงทฤษฎี
+          <br/><small class="muted">แถวทแยงมุม = ไพ่คู่ (Pairs) • มุมขวาบน = ดอกเดียวกัน (Suited - s) • มุมซ้ายล่าง = ต่างดอก (Offsuit - o)</small>
+        </p>
+      </div>
+
+      <!-- Position Selector Tabs -->
+      <div class="range-controls">
+        <div class="tab-group" id="rangeTabs">
+          <button class="tab-btn active" data-range="UTG">UTG <small>RFI</small></button>
+          <button class="tab-btn" data-range="HJ">HJ <small>RFI</small></button>
+          <button class="tab-btn" data-range="CO">CO <small>RFI</small></button>
+          <button class="tab-btn" data-range="BTN">BTN <small>RFI</small></button>
+          <button class="tab-btn" data-range="SB">SB <small>RFI</small></button>
+          <button class="tab-btn" data-range="BB_VS_BTN">BB vs BTN <small>Defense</small></button>
+        </div>
+
+        <div class="range-legend">
+          <span class="legend-item"><i class="dot raise"></i> Raise / 3-Bet</span>
+          <span class="legend-item"><i class="dot call"></i> Call</span>
+          <span class="legend-item"><i class="dot fold"></i> Fold</span>
+        </div>
+      </div>
+
+      <!-- Matrix + Inspector Grid -->
+      <div class="matrix-layout">
+        <div class="matrix-card glass-card">
+          <div class="matrix-grid" id="preflopMatrix" role="grid" aria-label="GTO Preflop 13x13 Matrix">
+            <!-- 169 cells generated by JS -->
+          </div>
+        </div>
+
+        <!-- Hand Inspector Sidebar -->
+        <div class="inspector-column">
+          <!-- Overall Range Summary -->
+          <div class="glass-card range-summary-card">
+            <h4 id="rangeTitle">UTG — Raise First In (RFI)</h4>
+            <p id="rangeSubtitle" class="muted small-text">เปิดเกมคนแรกจากตำแหน่งต้นโต๊ะ ต้องใช้ Range ที่แข็งแกร่งที่สุด</p>
+            <div class="summary-bars" id="rangeSummaryBars">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Selected Hand Detail -->
+          <div class="glass-card hand-inspector" id="handInspector">
+            <div class="inspector-top">
+              <div>
+                <span class="inspector-kicker">รายละเอียดไพ่ที่เลือก</span>
+                <div class="inspector-hand-name">
+                  <span id="inspHand" class="mono">AKs</span>
+                  <span id="inspType" class="pill pill-gold">Suited • 4 Combos</span>
+                </div>
+              </div>
+              <div class="inspector-mini-cards" id="inspCards">
+                <div class="playing-card spade tiny"><span>A</span><i>♠</i></div>
+                <div class="playing-card spade tiny"><span>K</span><i>♠</i></div>
+              </div>
+            </div>
+
+            <div class="freq-breakdown" id="inspFreqs">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="inspector-why">
+              <h5>เหตุผลเชิง GTO</h5>
+              <p id="inspReason">ไพ่ Premium ที่มีทั้ง Equity สูง, Nut Flush Potential และบล็อกไพ่ AA/KK ของคู่แข่ง สามารถเปิด Raise ได้ 100% ทุกตำแหน่ง</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: GTO Math (MDF, Alpha, Bluff-to-Value & Pot Odds) -->
+  <section id="math" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 4 • คณิตศาสตร์หัวใจของ GTO</span>
+        <h2>MDF, Pot Odds และสัดส่วนการ Bluff ที่สมดุล</h2>
+        <p>เลื่อนแถบขนาดการ Bet ด้านล่างเพื่อดูว่าคณิตศาสตร์ GTO กำหนดให้คุณต้อง <strong>ป้องกัน (Defend)</strong> กี่เปอร์เซ็นต์ และควร <strong>Bluff ต่อ Value</strong> ในอัตราส่วนเท่าไร</p>
+      </div>
+
+      <div class="math-grid">
+        <!-- Interactive Bet Size -> MDF / Alpha / Bluff Ratio Explorer -->
+        <div class="glass-card math-card">
+          <div class="math-card-head">
+            <h3>เครื่องจำลอง Bet Size &amp; ความสมดุล GTO</h3>
+            <span class="pill pill-emerald mono" id="betSizeBadge">75% Pot</span>
+          </div>
+
+          <div class="slider-wrap">
+            <label for="betSizeSlider" class="slider-label">
+              <span>ขนาดการ Bet เทียบกับ Pot</span>
+              <span class="mono gold" id="betSizeValueText">75% ของ Pot</span>
+            </label>
+            <input type="range" id="betSizeSlider" min="20" max="200" step="5" value="75" class="gto-slider" />
+            <div class="preset-chips">
+              <button class="chip-btn" data-size="33">33% (1/3)</button>
+              <button class="chip-btn" data-size="50">50% (1/2)</button>
+              <button class="chip-btn active" data-size="75">75% (3/4)</button>
+              <button class="chip-btn" data-size="100">100% (Pot)</button>
+              <button class="chip-btn" data-size="150">150% (Overbet)</button>
+            </div>
+          </div>
+
+          <!-- Visual Metrics -->
+          <div class="metrics-row">
+            <div class="metric-box">
+              <span class="metric-label">MDF (ต้องสู้ขั้นต่ำ)</span>
+              <span class="metric-val emerald mono" id="mdfVal">57.1%</span>
+              <span class="metric-formula mono">Pot / (Pot + Bet)</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Alpha (Fold ได้สูงสุด)</span>
+              <span class="metric-val crimson mono" id="alphaVal">42.9%</span>
+              <span class="metric-formula mono">Bet / (Pot + Bet)</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Pot Odds (Equity ขั้นต่ำ)</span>
+              <span class="metric-val blue mono" id="potOddsVal">30.0%</span>
+              <span class="metric-formula mono">Bet / (Pot + 2×Bet)</span>
+            </div>
+          </div>
+
+          <!-- Visual Bar: MDF vs Fold -->
+          <div class="visual-bar-block">
+            <div class="vb-head">
+              <span>ฝั่งตั้งรับ (Defender): สัดส่วนการป้องกันไม่ให้ถูก Bluff ฟรี</span>
+            </div>
+            <div class="stacked-bar lg">
+              <div class="seg seg-call" id="mdfBarDefend" style="width: 57.1%">Defend 57.1%</div>
+              <div class="seg seg-fold" id="mdfBarFold" style="width: 42.9%">Fold 42.9%</div>
+            </div>
+          </div>
+
+          <!-- Visual Bar: Optimal Value vs Bluff on River -->
+          <div class="visual-bar-block">
+            <div class="vb-head">
+              <span>ฝั่งบุก (Bettor on River): สัดส่วน Value : Bluff ที่สมดุล</span>
+              <span class="mono gold" id="ratioText">2.3 : 1</span>
+            </div>
+            <div class="stacked-bar lg">
+              <div class="seg seg-emerald" id="vbBarValue" style="width: 70%">Value 70.0%</div>
+              <div class="seg seg-raise" id="vbBarBluff" style="width: 30%">Bluff 30.0%</div>
+            </div>
+            <p class="math-explain" id="mathExplainText">
+              เมื่อ Bet 75% Pot บน River คู่แข่งต้องการ Equity 30% เพื่อ Call เท่าทุน ดังนั้นใน Range การ Bet ของคุณควรมี <strong>Value 70%</strong> และ <strong>Bluff 30%</strong> เพื่อทำให้ Bluff Catcher ของคู่แข่งตัดสินใจได้ยากที่สุด (Indifferent)
+            </p>
+          </div>
+        </div>
+
+        <!-- Pot Odds & Drawing Hands Quick Calculator -->
+        <div class="glass-card math-card">
+          <div class="math-card-head">
+            <h3>คำนวณ Pot Odds เทียบกับไพ่รอ (Draws)</h3>
+            <span class="pill pill-blue">ใช้งานจริง</span>
+          </div>
+
+          <div class="calc-inputs">
+            <div class="input-group">
+              <label for="potInput">ขนาด Pot ปัจจุบัน (BB หรือ ชิป)</label>
+              <input type="number" id="potInput" value="100" min="1" step="10" />
+            </div>
+            <div class="input-group">
+              <label for="callInput">จำนวนที่ต้อง Call</label>
+              <input type="number" id="callInput" value="50" min="1" step="5" />
+            </div>
+          </div>
+
+          <div class="calc-result-banner">
+            <div>
+              <span class="muted small-text">Equity ขั้นต่ำที่ต้องมีเพื่อให้การ Call คุ้มทุน</span>
+              <div class="calc-big-num mono" id="calcEquityNeed">25.0%</div>
+            </div>
+            <div class="calc-ratio-box">
+              <span class="muted small-text">Pot Odds Ratio</span>
+              <div class="mono gold" id="calcRatio">3.0 : 1</div>
+            </div>
+          </div>
+
+          <h4 class="draws-title">เปรียบเทียบกับโอกาสติดไพ่รอ (Flop → River)</h4>
+          <div class="draws-list" id="drawsList">
+            <!-- Populated dynamically with Call / Fold badges -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Postflop Strategy (Board Texture & Polarization) -->
+  <section id="postflop" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 5 • กลยุทธ์ POSTFLOP</span>
+        <h2>อ่านหน้าไพ่ (Board Texture) &amp; การเลือกขนาด Bet</h2>
+        <p>ใน GTO ขนาดการ C-Bet ไม่ได้ตายตัว แต่ขึ้นอยู่กับว่า <strong>ใครได้เปรียบช่วงไพ่ (Range Advantage)</strong> และ <strong>ใครมีไพ่ตอง/สเตรท/ฟลัชมากกว่า (Nut Advantage)</strong></p>
+      </div>
+
+      <!-- Board Texture Selector -->
+      <div class="texture-tabs" id="textureTabs">
+        <button class="texture-btn active" data-texture="dry_high">
+          <span class="tex-name">Dry High Card</span>
+          <span class="tex-cards mono">A♠ 7♦ 2♣</span>
+        </button>
+        <button class="texture-btn" data-texture="wet_conn">
+          <span class="tex-name">Wet Connected</span>
+          <span class="tex-cards mono">9♥ 8♥ 6♣</span>
+        </button>
+        <button class="texture-btn" data-texture="paired">
+          <span class="tex-name">Paired Board</span>
+          <span class="tex-cards mono">K♦ K♠ 4♣</span>
+        </button>
+        <button class="texture-btn" data-texture="monotone">
+          <span class="tex-name">Monotone (3 ดอก)</span>
+          <span class="tex-cards mono">Q♠ 8♠ 3♠</span>
+        </button>
+      </div>
+
+      <div class="glass-card texture-viewer" id="textureViewer">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Polarized vs Linear Range Concept -->
+      <div class="concept-split">
+        <div class="glass-card concept-box">
+          <div class="concept-badge raise">Polarized Range (ช่วงไพ่สุดขั้ว)</div>
+          <h4>ไพ่ดีมาก (Value) + ไพ่หลอก (Bluff)</h4>
+          <div class="mini-dist-chart">
+            <div class="dist-bar high" style="height: 92%"><span>Nuts</span></div>
+            <div class="dist-bar low" style="height: 15%"><span>กลาง-ดี</span></div>
+            <div class="dist-bar low" style="height: 10%"><span>กลาง</span></div>
+            <div class="dist-bar bluff" style="height: 75%"><span>Bluffs</span></div>
+          </div>
+          <p>ใช้เมื่อ <strong>Bet ขนาดใหญ่ (75% - 150% Pot)</strong> เช่น บน Turn หรือ River ไพ่กลางๆ จะถูกเก็บไว้ Check เพื่อควบคุมขนาด Pot</p>
+        </div>
+
+        <div class="glass-card concept-box">
+          <div class="concept-badge emerald">Merged / Linear Range (ช่วงไพ่ต่อเนื่อง)</div>
+          <h4>ไพ่ดีมาก + ไพ่กลางค่อนข้างดี</h4>
+          <div class="mini-dist-chart">
+            <div class="dist-bar high" style="height: 92%"><span>Nuts</span></div>
+            <div class="dist-bar mid" style="height: 74%"><span>กลาง-ดี</span></div>
+            <div class="dist-bar mid" style="height: 45%"><span>กลาง</span></div>
+            <div class="dist-bar low" style="height: 15%"><span>อ่อน</span></div>
+          </div>
+          <p>ใช้เมื่อ <strong>Bet ขนาดเล็ก (25% - 33% Pot)</strong> หรือตอน 3-Bet จากตำแหน่งที่มี Advantage เพื่อเก็บมูลค่าจากไพ่กลางๆ ของคู่แข่ง</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Interactive GTO Trainer / Quiz -->
+  <section id="trainer" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">บทที่ 6 • โต๊ะฝึกซ้อมภาคปฏิบัติ</span>
+        <h2>GTO Decision Trainer — ทดสอบการตัดสินใจ</h2>
+        <p>จำลองสถานการณ์จริงที่พบบ่อยในเกม 6-Max (100 BB) เลือกการกระทำที่ถูกต้องตามหลัก GTO พร้อมคำอธิบายเชิงลึกทุกข้อ</p>
+      </div>
+
+      <div class="trainer-shell glass-card">
+        <!-- Top Status Bar -->
+        <div class="trainer-topbar">
+          <div class="trainer-progress">
+            <span>สถานการณ์ที่ <strong id="qIndex" class="mono">1</strong> / <span id="qTotal" class="mono">6</span></span>
+            <span class="pill pill-gold" id="qCategory">Preflop 3-Bet</span>
+          </div>
+          <div class="trainer-score">
+            <span>คะแนน: <strong id="scoreVal" class="mono emerald">0</strong></span>
+            <span class="streak-badge" id="streakBadge">🔥 Streak: 0</span>
+          </div>
+        </div>
+
+        <!-- Visual Felt Arena -->
+        <div class="trainer-table">
+          <div class="trainer-villain">
+            <div class="player-badge villain-badge">
+              <span id="qVillainPos">CO</span>
+              <span class="stack mono" id="qVillainStack">97.5 BB</span>
+            </div>
+            <div class="villain-action-bubble" id="qVillainAction">Raise 2.5 BB</div>
+          </div>
+
+          <div class="trainer-center">
+            <div class="pot-pill">
+              <span>POT</span>
+              <strong id="qPot" class="mono">4.0 BB</strong>
+            </div>
+            <div class="trainer-board" id="qBoard">
+              <!-- Community cards or Preflop label -->
+            </div>
+          </div>
+
+          <div class="trainer-hero">
+            <div class="hero-cards-display" id="qHeroCards">
+              <!-- Hero hole cards -->
+            </div>
+            <div class="player-badge hero-badge">
+              <span id="qHeroPos">BTN (คุณ)</span>
+              <span class="stack mono" id="qHeroStack">100 BB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario Text -->
+        <div class="trainer-prompt">
+          <h3 id="qTitle">CO เปิด Raise 2.5 BB — คุณอยู่ที่ BTN ถือ A5s ควรทำอย่างไร?</h3>
+          <p id="qDesc">เกม 6-Max Cash Game (100 BB) ทุกคนก่อนหน้าหมอบหมด ถึงตาคุณตัดสินใจ</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="trainer-actions" id="qActions">
+          <!-- Buttons generated by JS -->
+        </div>
+
+        <!-- Feedback Panel (Hidden until answered) -->
+        <div class="trainer-feedback hidden" id="qFeedback">
+          <div class="feedback-header" id="fbHeader">
+            <span class="fb-icon" id="fbIcon">✓</span>
+            <div>
+              <h4 id="fbTitle">ถูกต้อง! การตัดสินใจตามหลัก GTO</h4>
+              <span class="mono small-text" id="fbFreqs">GTO Mix: 3-Bet 85% • Call 15% • Fold 0%</span>
+            </div>
+          </div>
+          <p id="fbExplanation"></p>
+          <div class="feedback-footer">
+            <button class="btn btn-primary" id="nextQuestionBtn">สถานการณ์ถัดไป →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon small">♠</span>
+        <div>
+          <strong>GTO Poker Academy TH</strong>
+          <p class="muted small-text">สื่อการเรียนรู้ทฤษฎีเกมและคณิตศาสตร์โป๊กเกอร์ เพื่อการศึกษาและพัฒนาทักษะการวิเคราะห์เชิงกลยุทธ์</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#fundamentals">พื้นฐาน GTO</a>
+        <a href="#preflop">ตาราง Preflop</a>
+        <a href="#math">คณิตศาสตร์ MDF</a>
+        <a href="#trainer">GTO Trainer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

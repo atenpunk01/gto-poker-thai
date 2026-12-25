@@ -1,0 +1,471 @@
+/* =========================================================
+   GTO Poker Academy TH — Domain Data (6-Max 100 BB GTO)
+   ========================================================= */
+
+const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+
+// ---------------------------------------------------------
+// 1. 6-Max Position Guide Data
+// ---------------------------------------------------------
+const POSITION_DATA = {
+  UTG: {
+    name: 'UTG (Under the Gun)',
+    tag: 'Early Position • ต้นโต๊ะ',
+    rfi: '~18% ของไพ่ทั้งหมด',
+    advantage: 'เสียเปรียบตำแหน่ง (OOP)',
+    desc: 'ตำแหน่งที่ต้องตัดสินใจเป็นคนแรกสุดในรอบ Preflop เนื่องจากยังมีผู้เล่นรออยู่อีกถึง 5 คนข้างหลัง โอกาสชนไพ่ Premium จึงสูงที่สุด คุณจึงต้องเปิดด้วย Range ที่แข็งแกร่งและแน่นที่สุด (Tight & Strong)',
+    tips: [
+      'หลีกเลี่ยงการเปิดไพ่ Offsuit ที่อ่อน เช่น ATo, KJo, QJo เพราะมักโดน Dominate',
+      'ไพ่ Suited Ax ที่ดีอย่าง A5s, A4s สามารถผสมเปิดได้เพราะมี Nut Flush & Wheel Straight',
+      'เมื่อโดน 3-Bet จากตำแหน่งหลัง ให้ป้องกันด้วยไพ่ที่มี Playability สูง'
+    ]
+  },
+  HJ: {
+    name: 'HJ (Hijack)',
+    tag: 'Middle Position • กลางโต๊ะ',
+    rfi: '~23% ของไพ่ทั้งหมด',
+    advantage: 'กลางๆ',
+    desc: 'ตำแหน่งถัดจาก UTG เหลือผู้เล่นข้างหลัง 4 คน ทำให้เริ่มขยาย Range ได้กว้างขึ้น สามารถเพิ่มไพ่คู่กลาง (55-66), Suited Connectors (76s, 87s) และ Broadway Offsuit อย่าง ATo, KJo เข้ามาได้',
+    tips: [
+      'เริ่มเปิดไพ่ Suited Broadways และ Suited Connectors มากขึ้น',
+      'ระวัง CO และ BTN ที่พร้อมจะ 3-Bet Light กดดันตำแหน่งของคุณ',
+      'ขนาดการเปิดมาตรฐาน 6-Max 100 BB คือ 2.2 - 2.5 BB'
+    ]
+  },
+  CO: {
+    name: 'CO (Cutoff)',
+    tag: 'Late Position • ท้ายโต๊ะ',
+    rfi: '~30% ของไพ่ทั้งหมด',
+    advantage: 'ได้เปรียบตำแหน่งสูง',
+    desc: 'ตำแหน่งที่ทำกำไรได้มากเป็นอันดับ 2 รองจาก Button เหลือผู้เล่นข้างหลังเพียง 3 คน มีโอกาสขโมย Blinds (Steal) สูงมาก และมักจะได้เล่นเป็นคนหลังๆ ในรอบ Postflop',
+    tips: [
+      'สามารถเปิดไพ่ Suited Ax ได้เกือบทุกใบ และไพ่คู่ได้ตั้งแต่ 22 ขึ้นไป',
+      'เป็นตำแหน่งยอดเยี่ยมในการ 3-Bet ใส่ UTG/HJ เพื่อชิงอำนาจ (Initiative)',
+      'เตรียมแผนรับมือการ 3-Bet จาก BTN ด้วยการ 4-Bet Bluff บ้าง (เช่น A5s, KQs)'
+    ]
+  },
+  BTN: {
+    name: 'BTN (Button / Dealer)',
+    tag: 'Best Position • ตำแหน่งทองคำ',
+    rfi: '~45% ของไพ่ทั้งหมด',
+    advantage: 'ได้เปรียบสูงสุด (IP ทุก Street)',
+    desc: 'ตำแหน่งที่ทำกำไรได้สูงที่สุดในโป๊กเกอร์! เพราะคุณจะได้ตัดสินใจเป็น "คนสุดท้าย" เสมอในรอบ Flop, Turn และ River ทำให้ควบคุมขนาด Pot, เห็นการกระทำของคู่แข่งก่อน และ Bluff ได้อย่างมีประสิทธิภาพสูงสุด',
+    tips: [
+      'เปิด Range กว้างได้ถึง ~45% เพื่อกดดัน SB และ BB',
+      'ใช้ขนาดการเปิด 2.0 - 2.5 BB เพื่อเสี่ยงน้อยแต่ได้ผลตอบแทนคุ้มค่า',
+      'ได้เปรียบในการ Realize Equity สูงสุด ทำให้ไพ่ Suited และ Connected เล่นง่ายมาก'
+    ]
+  },
+  SB: {
+    name: 'SB (Small Blind)',
+    tag: 'Blinds • เสียเปรียบ Postflop',
+    rfi: '~42% (Raise or Fold)',
+    advantage: 'เสียเปรียบตำแหน่ง (OOP ตลอดเกม)',
+    desc: 'แม้จะวางเงินไปแล้ว 0.5 BB แต่ SB เป็นตำแหน่งที่เล่นยากที่สุดในรอบ Postflop เพราะต้องพูดเป็นคนแรกเสมอในทุก Street หากทุกคนหมอบมาถึงเรา GTO แนะนำให้ใช้กลยุทธ์ "Raise or Fold" (เปิด 3 BB) เป็นหลักเมื่อเล่นในเกมที่มี Rake',
+    tips: [
+      'หลีกเลี่ยงการ Call (Flat) จาก SB เมื่อเจอคนเปิด ให้เน้น 3-Bet หรือ Fold (3-Bet or Fold Strategy)',
+      'เมื่อเปิดสู้ BB (Blind vs Blind) ให้ใช้ Sizing 3 BB เพื่อลด Pot Odds ของ BB',
+      'ต้องระวังการ Check-Call บ่อยๆ เพราะจะถูก BB ใช้ตำแหน่งกดดันได้ง่าย'
+    ]
+  },
+  BB: {
+    name: 'BB (Big Blind)',
+    tag: 'Defender • ป้อมปราการสุดท้าย',
+    rfi: 'Defend 40-55% vs BTN',
+    advantage: 'ได้ Pot Odds ดีเยี่ยม',
+    desc: 'คุณวางเงินไปแล้ว 1 BB และปิด Action ในรอบ Preflop ทำให้ได้ราคา Call (Pot Odds) ที่คุ้มค่ามาก GTO จึงกำหนดให้ BB ต้องป้องกัน (Defend) ด้วย Range ที่กว้างมากโดยเฉพาะเมื่อเจอกับ BTN ที่เปิดกว้าง',
+    tips: [
+      'ใช้กลยุทธ์ Polarized 3-Bet: 3-Bet ด้วยไพ่ Premium (QQ+, AK) ผสมกับไพ่ Blocker/Suited ที่มี Playability (เช่น A5s, K7s, 75s)',
+      'Call ด้วยไพ่กลางๆ ที่มี Equity ดี เช่น ไพ่คู่เล็ก, Suited Connectors, และ Broadway กลางๆ',
+      'บนบอร์ดต่ำๆ (เช่น 7-5-4) BB มักจะมี Nut Advantage เหนือคนเปิดต้นโต๊ะ'
+    ]
+  }
+};
+
+// ---------------------------------------------------------
+// 2. GTO Preflop 13x13 Range Definitions
+// Helper converts compact notation into { raise, call, fold } for all 169 hands
+// ---------------------------------------------------------
+const RANGE_META = {
+  UTG: {
+    title: 'UTG — Raise First In (RFI)',
+    subtitle: 'เปิดเกมคนแรกจากตำแหน่งต้นโต๊ะ (6-Max 100 BB) ใช้ Range ที่แข็งแกร่งและมี Equity สูง',
+    raiseLabel: 'Raise 2.5 BB',
+    callLabel: 'Call',
+    hands: {
+      // Pairs
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [100,0], 'TT': [100,0],
+      '99': [100,0], '88': [100,0], '77': [100,0], '66': [75,0], '55': [40,0],
+      // Suited Ax
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [100,0], 'ATs': [100,0], 'A9s': [50,0],
+      'A5s': [100,0], 'A4s': [80,0], 'A3s': [35,0],
+      // Suited Broadways & Connectors
+      'KQs': [100,0], 'KJs': [100,0], 'KTs': [100,0], 'K9s': [45,0],
+      'QJs': [100,0], 'QTs': [100,0], 'Q9s': [30,0],
+      'JTs': [100,0], 'J9s': [40,0],
+      'T9s': [100,0], '98s': [65,0], '87s': [50,0], '76s': [40,0], '65s': [30,0],
+      // Offsuit
+      'AKo': [100,0], 'AQo': [100,0], 'AJo': [100,0], 'ATo': [35,0],
+      'KQo': [100,0], 'KJo': [40,0]
+    }
+  },
+  HJ: {
+    title: 'HJ — Raise First In (RFI)',
+    subtitle: 'ตำแหน่งกลางโต๊ะ เหลือผู้เล่น 4 คนข้างหลัง ขยายไพ่ Suited และ Offsuit Broadway เพิ่มขึ้น',
+    raiseLabel: 'Raise 2.5 BB',
+    callLabel: 'Call',
+    hands: {
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [100,0], 'TT': [100,0],
+      '99': [100,0], '88': [100,0], '77': [100,0], '66': [100,0], '55': [85,0], '44': [45,0],
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [100,0], 'ATs': [100,0], 'A9s': [100,0],
+      'A8s': [75,0], 'A7s': [50,0], 'A6s': [40,0], 'A5s': [100,0], 'A4s': [100,0], 'A3s': [75,0], 'A2s': [50,0],
+      'KQs': [100,0], 'KJs': [100,0], 'KTs': [100,0], 'K9s': [100,0], 'K8s': [40,0],
+      'QJs': [100,0], 'QTs': [100,0], 'Q9s': [90,0],
+      'JTs': [100,0], 'J9s': [100,0], 'T9s': [100,0], 'T8s': [55,0],
+      '98s': [100,0], '87s': [85,0], '76s': [75,0], '65s': [65,0], '54s': [45,0],
+      'AKo': [100,0], 'AQo': [100,0], 'AJo': [100,0], 'ATo': [100,0],
+      'KQo': [100,0], 'KJo': [100,0], 'KTo': [40,0], 'QJo': [65,0]
+    }
+  },
+  CO: {
+    title: 'CO — Raise First In (RFI)',
+    subtitle: 'ตำแหน่งท้ายโต๊ะก่อน Button เปิดได้กว้าง ~30% เพื่อชิง Pot และใช้ความได้เปรียบด้านตำแหน่ง',
+    raiseLabel: 'Raise 2.5 BB',
+    callLabel: 'Call',
+    hands: {
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [100,0], 'TT': [100,0],
+      '99': [100,0], '88': [100,0], '77': [100,0], '66': [100,0], '55': [100,0], '44': [100,0], '33': [70,0], '22': [50,0],
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [100,0], 'ATs': [100,0], 'A9s': [100,0], 'A8s': [100,0],
+      'A7s': [100,0], 'A6s': [100,0], 'A5s': [100,0], 'A4s': [100,0], 'A3s': [100,0], 'A2s': [100,0],
+      'KQs': [100,0], 'KJs': [100,0], 'KTs': [100,0], 'K9s': [100,0], 'K8s': [100,0], 'K7s': [80,0], 'K6s': [75,0], 'K5s': [50,0],
+      'QJs': [100,0], 'QTs': [100,0], 'Q9s': [100,0], 'Q8s': [85,0], 'Q7s': [35,0],
+      'JTs': [100,0], 'J9s': [100,0], 'J8s': [90,0],
+      'T9s': [100,0], 'T8s': [100,0], '98s': [100,0], '97s': [65,0],
+      '87s': [100,0], '86s': [50,0], '76s': [100,0], '65s': [100,0], '54s': [85,0],
+      'AKo': [100,0], 'AQo': [100,0], 'AJo': [100,0], 'ATo': [100,0], 'A9o': [70,0],
+      'KQo': [100,0], 'KJo': [100,0], 'KTo': [100,0],
+      'QJo': [100,0], 'QTo': [75,0], 'JTo': [80,0]
+    }
+  },
+  BTN: {
+    title: 'BTN — Raise First In (RFI)',
+    subtitle: 'ตำแหน่งดีที่สุดบนโต๊ะ เปิดกว้าง ~45% เพื่อขโมย Blinds และใช้ความได้เปรียบ IP ตลอด Postflop',
+    raiseLabel: 'Raise 2.5 BB',
+    callLabel: 'Call',
+    hands: {
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [100,0], 'TT': [100,0], '99': [100,0], '88': [100,0],
+      '77': [100,0], '66': [100,0], '55': [100,0], '44': [100,0], '33': [100,0], '22': [100,0],
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [100,0], 'ATs': [100,0], 'A9s': [100,0], 'A8s': [100,0],
+      'A7s': [100,0], 'A6s': [100,0], 'A5s': [100,0], 'A4s': [100,0], 'A3s': [100,0], 'A2s': [100,0],
+      'KQs': [100,0], 'KJs': [100,0], 'KTs': [100,0], 'K9s': [100,0], 'K8s': [100,0], 'K7s': [100,0],
+      'K6s': [100,0], 'K5s': [100,0], 'K4s': [100,0], 'K3s': [85,0], 'K2s': [75,0],
+      'QJs': [100,0], 'QTs': [100,0], 'Q9s': [100,0], 'Q8s': [100,0], 'Q7s': [100,0], 'Q6s': [100,0], 'Q5s': [85,0], 'Q4s': [60,0],
+      'JTs': [100,0], 'J9s': [100,0], 'J8s': [100,0], 'J7s': [100,0], 'J6s': [55,0],
+      'T9s': [100,0], 'T8s': [100,0], 'T7s': [100,0], 'T6s': [50,0],
+      '98s': [100,0], '97s': [100,0], '96s': [75,0],
+      '87s': [100,0], '86s': [100,0], '85s': [50,0],
+      '76s': [100,0], '75s': [85,0], '65s': [100,0], '64s': [65,0], '54s': [100,0], '53s': [50,0], '43s': [40,0],
+      'AKo': [100,0], 'AQo': [100,0], 'AJo': [100,0], 'ATo': [100,0], 'A9o': [100,0], 'A8o': [100,0], 'A7o': [75,0], 'A6o': [45,0], 'A5o': [75,0], 'A4o': [50,0],
+      'KQo': [100,0], 'KJo': [100,0], 'KTo': [100,0], 'K9o': [100,0], 'K8o': [50,0],
+      'QJo': [100,0], 'QTo': [100,0], 'Q9o': [90,0],
+      'JTo': [100,0], 'J9o': [85,0], 'T9o': [80,0], '98o': [45,0]
+    }
+  },
+  SB: {
+    title: 'SB — Raise First In (3 BB)',
+    subtitle: 'เมื่อทุกคนหมอบมาถึง SB เหลือสู้แค่ BB คนเดียว ใช้กลยุทธ์ Raise 3 BB เป็นหลักเพื่อลด Pot Odds ของ BB',
+    raiseLabel: 'Raise 3 BB',
+    callLabel: 'Limp / Call',
+    hands: {
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [100,0], 'TT': [100,0], '99': [100,0], '88': [100,0],
+      '77': [100,0], '66': [100,0], '55': [100,0], '44': [90,0], '33': [75,0], '22': [65,0],
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [100,0], 'ATs': [100,0], 'A9s': [100,0], 'A8s': [100,0],
+      'A7s': [100,0], 'A6s': [100,0], 'A5s': [100,0], 'A4s': [100,0], 'A3s': [100,0], 'A2s': [100,0],
+      'KQs': [100,0], 'KJs': [100,0], 'KTs': [100,0], 'K9s': [100,0], 'K8s': [100,0], 'K7s': [100,0],
+      'K6s': [100,0], 'K5s': [100,0], 'K4s': [80,0], 'K3s': [65,0], 'K2s': [55,0],
+      'QJs': [100,0], 'QTs': [100,0], 'Q9s': [100,0], 'Q8s': [100,0], 'Q7s': [90,0], 'Q6s': [80,0], 'Q5s': [60,0],
+      'JTs': [100,0], 'J9s': [100,0], 'J8s': [100,0], 'J7s': [80,0],
+      'T9s': [100,0], 'T8s': [100,0], 'T7s': [75,0],
+      '98s': [100,0], '97s': [85,0], '87s': [100,0], '86s': [75,0], '76s': [100,0], '75s': [60,0], '65s': [100,0], '54s': [90,0],
+      'AKo': [100,0], 'AQo': [100,0], 'AJo': [100,0], 'ATo': [100,0], 'A9o': [100,0], 'A8o': [90,0], 'A7o': [65,0], 'A5o': [60,0],
+      'KQo': [100,0], 'KJo': [100,0], 'KTo': [100,0], 'K9o': [85,0],
+      'QJo': [100,0], 'QTo': [100,0], 'Q9o': [70,0],
+      'JTo': [100,0], 'J9o': [65,0], 'T9o': [60,0]
+    }
+  },
+  BB_VS_BTN: {
+    title: 'BB Defense vs BTN Open (2.5 BB)',
+    subtitle: 'ตัวอย่าง Mixed Strategy จริงของ GTO! มีทั้งการ 3-Bet (สีแดง) ด้วยไพ่ Polarized และการ Call (สีเขียว) เพื่อรักษา Pot Odds',
+    raiseLabel: '3-Bet (11 BB)',
+    callLabel: 'Call',
+    hands: {
+      // Pairs: QQ+ pure 3-bet, 99-JJ mix, low pairs call
+      'AA': [100,0], 'KK': [100,0], 'QQ': [100,0], 'JJ': [85,15], 'TT': [65,35], '99': [45,55],
+      '88': [25,75], '77': [15,85], '66': [0,100], '55': [0,100], '44': [0,100], '33': [0,100], '22': [0,100],
+      // Suited Ax: Value + Blocker 3-bet bluffs (A5s, A4s, A3s)
+      'AKs': [100,0], 'AQs': [100,0], 'AJs': [85,15], 'ATs': [60,40], 'A9s': [25,75], 'A8s': [15,85],
+      'A7s': [15,85], 'A6s': [20,80], 'A5s': [65,35], 'A4s': [55,45], 'A3s': [35,65], 'A2s': [20,80],
+      // Suited Kx
+      'KQs': [90,10], 'KJs': [70,30], 'KTs': [40,60], 'K9s': [20,80], 'K8s': [10,90],
+      'K7s': [35,65], 'K6s': [30,70], 'K5s': [25,75], 'K4s': [0,100], 'K3s': [0,100], 'K2s': [0,90],
+      // Suited Qx
+      'QJs': [60,40], 'QTs': [35,65], 'Q9s': [15,85], 'Q8s': [0,100], 'Q7s': [20,80], 'Q6s': [15,85], 'Q5s': [0,90], 'Q4s': [0,75], 'Q3s': [0,65], 'Q2s': [0,50],
+      // Suited Jx & Connectors
+      'JTs': [40,60], 'J9s': [20,80], 'J8s': [0,100], 'J7s': [0,100], 'J6s': [0,85], 'J5s': [0,60],
+      'T9s': [30,70], 'T8s': [15,85], 'T7s': [0,100], 'T6s': [0,85],
+      '98s': [25,75], '97s': [15,85], '96s': [0,90],
+      '87s': [25,75], '86s': [15,85], '85s': [0,75],
+      '76s': [30,70], '75s': [20,80], '65s': [30,70], '64s': [0,85], '54s': [25,75], '53s': [0,70], '43s': [0,60],
+      // Offsuit
+      'AKo': [100,0], 'AQo': [85,15], 'AJo': [45,55], 'ATo': [20,80], 'A9o': [0,100], 'A8o': [0,100], 'A7o': [0,90], 'A6o': [0,75], 'A5o': [15,70], 'A4o': [0,60],
+      'KQo': [50,50], 'KJo': [25,75], 'KTo': [0,100], 'K9o': [0,90], 'K8o': [0,60],
+      'QJo': [20,80], 'QTo': [0,100], 'Q9o': [0,80],
+      'JTo': [15,85], 'J9o': [0,85], 'T9o': [0,80], '98o': [0,60]
+    }
+  }
+};
+
+// Dynamic GTO explanation generator for any of the 169 hands
+function getHandExplanation(hand, rangeKey, r, c, f) {
+  const isPair = hand.length === 2;
+  const isSuited = hand.endsWith('s');
+  const isBB = rangeKey === 'BB_VS_BTN';
+
+  if (r === 100 && c === 0) {
+    if (['AA', 'KK', 'QQ', 'AKs', 'AKo'].includes(hand)) {
+      return `ไพ่ระดับ Premium สูงสุด! มี Equity เหนือกว่าช่วงไพ่ของคู่แข่งอย่างมหาศาล ต้อง ${isBB ? '3-Bet เพื่อสร้าง Pot ใหญ่' : 'Raise 100%'} ทุกสถานการณ์`;
+    }
+    if (isPair) {
+      return `ไพ่คู่ ${hand} มี Showdown Value และโอกาสติด Set (~12%) ที่ทำกำไรได้สูงมากในเกม 100 BB จึงคุ้มค่าที่จะเปิด Raise 100% จากตำแหน่งนี้`;
+    }
+    if (isSuited && hand.startsWith('A')) {
+      return `${hand} เป็นไพ่ Suited Ace ที่ยอดเยี่ยมใน GTO เพราะมีทั้ง Ace Blocker (ลดโอกาสที่คู่แข่งถือ AA/AK) และโอกาสติด Nut Flush`;
+    }
+    if (isSuited) {
+      return `${hand} เป็นไพ่ดอกเดียวกันที่มี Playability สูงมากในรอบ Postflop สามารถติด Flush/Straight และใช้เป็น Semi-Bluff ได้ดี`;
+    }
+    return `${hand} มีไพ่สูง (High Card Strength) ที่แข็งแกร่งพอสำหรับตำแหน่ง ${rangeKey} สามารถเก็บ Value จากคู่ที่ต่ำกว่าได้`;
+  }
+
+  if (r > 0 && c > 0) {
+    if (isBB && (hand === 'A5s' || hand === 'A4s' || hand === 'K7s' || hand === '76s')) {
+      return `ตัวอย่างคลาสสิกของ GTO Polarized 3-Bet Bluff! ${hand} มีความสามารถในการเล่น Postflop ดีและมี Blocker จึงถูกนำมาผสม 3-Bet (${r}%) และ Call (${c}%) เพื่อไม่ให้ Range 3-Bet ของ BB มีแต่ไพ่ใหญ่`;
+    }
+    return `ไพ่ ${hand} อยู่ในจุด Mixed Strategy (${r}% Raise / ${c}% Call) เพราะ EV ของทั้งสองทางเลือกใกล้เคียงกันมาก การผสมความถี่ช่วยให้คู่แข่งอ่านช่วงไพ่ของคุณไม่ออก`;
+  }
+
+  if (c > 0 && r === 0) {
+    return `ในตำแหน่ง BB คุณวางเงินไปแล้ว 1 BB ทำให้ได้ Pot Odds ที่ดีมาก ไพ่ ${hand} แม้ไม่แข็งแรงพอจะ 3-Bet แต่มี Equity เพียงพอที่จะ Call (${c}%) เพื่อดู Flop ได้อย่างคุ้มค่า`;
+  }
+
+  if (r > 0 && f > 0) {
+    return `ไพ่ ${hand} อยู่บริเวณ "ขอบของ Range" (Threshold Hand) สำหรับตำแหน่ง ${rangeKey} ที่มี EV ใกล้เคียง 0 จึงใช้ Mixed Strategy เปิด Raise ${r}% และ Fold ${f}%`;
+  }
+
+  return `ไพ่ ${hand} มี Equity และ Playability ต่ำเกินไปสำหรับตำแหน่ง ${rangeKey} การฝืนเล่นจะทำให้เสีย EV ในระยะยาว (มักโดน Dominate หรือเล่นยากในรอบ Postflop) ควร Fold 100%`;
+}
+
+// ---------------------------------------------------------
+// 3. Postflop Board Texture Data (BTN vs BB Single Raised Pot)
+// ---------------------------------------------------------
+const TEXTURE_DATA = {
+  dry_high: {
+    name: 'Dry High Card (บอร์ดแห้ง ไพ่สูง)',
+    cards: [{ r: 'A', s: 'spade', sym: '♠' }, { r: '7', s: 'diamond', sym: '♦' }, { r: '2', s: 'club', sym: '♣' }],
+    strategyBadge: 'แนะนำ: Range C-Bet 33% Pot (ความถี่สูง 80-90%)',
+    btnRangeAdv: 84,
+    btnNutAdv: 78,
+    summary: 'บอร์ดที่ไม่มีตัวต่อ Straight และไม่มี Flush Draw (Rainbow) พร้อมไพ่ Ace สูง ทำให้ฝั่งเปิดเกม (BTN) ได้เปรียบทั้ง Range และ Nuts อย่างชัดเจน',
+    details: [
+      '<strong>ทำไมถึง Bet เล็ก (33% Pot)?</strong> เพราะ BB มีไพ่ที่ต่อกรได้น้อยมาก การ Bet แค่ 1/3 Pot ก็เพียงพอที่จะบีบให้ BB หมอบไพ่ที่ไม่มี Equity (เช่น KQ, JT) แล้ว',
+      '<strong>ความถี่สูง (High Frequency):</strong> คุณสามารถ C-Bet ได้เกือบทั้ง Range แม้กระทั่งไพ่ที่พลาดบอร์ดอย่าง KQ หรือ 55 ก็ทำกำไรได้ทันที'
+    ]
+  },
+  wet_conn: {
+    name: 'Wet Connected (บอร์ดเปียก ไพ่เรียง)',
+    cards: [{ r: '9', s: 'heart', sym: '♥' }, { r: '8', s: 'heart', sym: '♥' }, { r: '6', s: 'club', sym: '♣' }],
+    strategyBadge: 'แนะนำ: Check บ่อย (65%) หรือ Bet ใหญ่ 75% แบบ Polarized',
+    btnRangeAdv: 44,
+    btnNutAdv: 38,
+    summary: 'บอร์ดต่ำและเชื่อมติดกันพร้อม Flush Draw เอื้อประโยชน์ให้ฝั่ง BB ที่ Call Preflop ด้วยไพ่กลางๆ อย่าง 98s, 75s, T7s, 66 มากกว่า',
+    details: [
+      '<strong>ระวังโดน Check-Raise:</strong> บนบอร์ดนี้ BB มี Two Pair, Set และ Straight มากกว่าหรือเท่ากับ BTN หากคุณ C-Bet มั่วๆ จะโดน Check-Raise กดดันหนัก',
+      '<strong>กลยุทธ์ GTO:</strong> เน้น Check Back เพื่อควบคุมขนาด Pot ด้วยไพ่กลางๆ และเลือก Bet ขนาดใหญ่ (66-75%) เฉพาะไพ่แข็งแรงมาก (Overpair, Set) ผสมกับ Draw แรงๆ'
+    ]
+  },
+  paired: {
+    name: 'Paired Board (บอร์ดไพ่คู่)',
+    cards: [{ r: 'K', s: 'diamond', sym: '♦' }, { r: 'K', s: 'spade', sym: '♠' }, { r: '4', s: 'club', sym: '♣' }],
+    strategyBadge: 'แนะนำ: C-Bet เล็ก 25-33% Pot (ความถี่สูง 85%)',
+    btnRangeAdv: 80,
+    btnNutAdv: 75,
+    summary: 'บอร์ดที่มีไพ่คู่สูง (K-K-x) ยากมากที่ฝั่ง BB จะติดไพ่ตอง (Trips) และใน Range ของ BTN มีไพ่ Kx ที่แข็งแกร่งกว่า (AK, KQ, KJ) เยอะกว่ามาก',
+    details: [
+      '<strong>ใช้ Sizing เล็กสุด (25-33%):</strong> เมื่อบอร์ดแห้งและคู่แข่งติดยาก การ Bet เล็กช่วยสร้างแรงกดดันมหาศาลต่อไพ่ Ace-high และคู่เล็กของ BB',
+      '<strong>Slowplay บางส่วน:</strong> หากถือ Trips แรงๆ อย่าง AK หรือ KQ สามารถ Check กลับในบางความถี่เพื่อหลอกให้คู่แข่ง Bluff ในรอบ Turn'
+    ]
+  },
+  monotone: {
+    name: 'Monotone Board (บอร์ด 3 ดอกเดียวกัน)',
+    cards: [{ r: 'Q', s: 'spade', sym: '♠' }, { r: '8', s: 'spade', sym: '♠' }, { r: '3', s: 'spade', sym: '♠' }],
+    strategyBadge: 'แนะนำ: Check สูง (60%) หรือ Bet เล็ก 33% Pot',
+    btnRangeAdv: 55,
+    btnNutAdv: 52,
+    summary: 'บอร์ดที่เปิดโอกาสให้ติด Flush ได้ทันทีตั้งแต่ Flop ทำให้ความได้เปรียบของไพ่คู่ใหญ่ (เช่น AA, KK ที่ไม่มีโพดำ) ลดลงอย่างมาก',
+    details: [
+      '<strong>ห้าม Bet ใหญ่พร่ำเพรื่อ:</strong> การ Bet ใหญ่บนบอร์ด Monotone จะทำให้คู่แข่งหมอบไพ่แย่หมด เหลือแต่ Flush หรือ Flush Draw ที่แข็งแกร่ง',
+      '<strong>ความสำคัญของ Blocker:</strong> ไพ่ที่มี A♠ หรือ K♠ ใบเดียวจะมีค่ามากในการ Bluff หรือ Call เพราะช่วยบล็อก Nut Flush ของคู่แข่ง'
+    ]
+  }
+};
+
+// ---------------------------------------------------------
+// 4. Interactive GTO Trainer Scenarios
+// ---------------------------------------------------------
+const TRAINER_SCENARIOS = [
+  {
+    category: 'Preflop • 3-Bet Light',
+    villainPos: 'CO',
+    villainStack: '97.5 BB',
+    villainAction: 'Raise 2.5 BB',
+    heroPos: 'BTN (คุณ)',
+    heroStack: '100 BB',
+    pot: '4.0 BB',
+    board: [],
+    heroCards: [{ r: 'A', s: 'heart', sym: '♥' }, { r: '5', s: 'heart', sym: '♥' }],
+    title: 'CO เปิด Raise 2.5 BB — คุณอยู่ที่ BTN ถือ A♥5♥ ควรทำอย่างไร?',
+    desc: 'เกม 6-Max Cash Game (100 BB) ทุกคนก่อนหน้าหมอบหมด ถึงตาคุณตัดสินใจที่ปุ่ม Button',
+    options: [
+      { id: 'fold', label: 'Fold (หมอบ)', style: 'style-fold' },
+      { id: 'call', label: 'Call 2.5 BB', style: 'style-call' },
+      { id: '3bet', label: '3-Bet 7.5 BB', style: 'style-raise' }
+    ],
+    correctId: '3bet',
+    freqs: 'GTO Mix: 3-Bet 85% • Call 15% • Fold 0%',
+    explanation: 'A5s คือไพ่ "3-Bet Bluff" ที่ดีที่สุดในโลกของ GTO! เพราะ (1) มี Ace Blocker ลดโอกาสที่ CO จะถือ AA/AK (2) หากโดน Call ยังเล่น Postflop ง่ายมากด้วยโอกาสติด Nut Flush และ Wheel Straight (A-2-3-4-5) และ (3) หากโดน 4-Bet ก็สามารถหมอบได้ง่ายโดยไม่เสียดาย Equity'
+  },
+  {
+    category: 'Postflop • Flop C-Bet',
+    villainPos: 'BB',
+    villainStack: '97.5 BB',
+    villainAction: 'Check',
+    heroPos: 'BTN (คุณ)',
+    heroStack: '97.5 BB',
+    pot: '5.5 BB',
+    board: [
+      { r: 'K', s: 'spade', sym: '♠' },
+      { r: '7', s: 'diamond', sym: '♦' },
+      { r: '2', s: 'club', sym: '♣' }
+    ],
+    heroCards: [{ r: 'Q', s: 'heart', sym: '♥' }, { r: 'J', s: 'heart', sym: '♥' }],
+    title: 'คุณเปิดจาก BTN แล้ว BB Call — Flop ออก K♠7♦2♣ BB Check คุณถือ Q♥J♥',
+    desc: 'คุณพลาดบอร์ดโดยสิ้นเชิง มีเพียง Backdoor Flush/Straight Draw และไพ่สูง Q-J',
+    options: [
+      { id: 'check', label: 'Check Back', style: 'style-call' },
+      { id: 'bet33', label: 'Bet 33% Pot (1.8 BB)', style: 'style-raise' },
+      { id: 'bet100', label: 'Bet 100% Pot (5.5 BB)', style: 'style-raise' }
+    ],
+    correctId: 'bet33',
+    freqs: 'GTO Mix: Bet 33% (88%) • Check (12%) • Bet 100% (0%)',
+    explanation: 'บอร์ด K-7-2 Rainbow แห้งมากและเอื้อให้ BTN มี Range Advantage มหาศาล GTO จึงใช้กลยุทธ์ "Range C-Bet เล็ก 33%" เพื่อทำกำไรทันทีจากไพ่ที่ BB พลาดบอร์ด และยังกดดันให้คู่แข่งที่มีคู่เล็กหรือ Ace-high เล่นลำบาก โดยที่เราลงทุนน้อยมาก'
+  },
+  {
+    category: 'Postflop • Wet Board Defense',
+    villainPos: 'BB',
+    villainStack: '97.5 BB',
+    villainAction: 'Check',
+    heroPos: 'UTG (คุณ)',
+    heroStack: '97.5 BB',
+    pot: '5.5 BB',
+    board: [
+      { r: '8', s: 'club', sym: '♣' },
+      { r: '7', s: 'club', sym: '♣' },
+      { r: '5', s: 'diamond', sym: '♦' }
+    ],
+    heroCards: [{ r: 'A', s: 'spade', sym: '♠' }, { r: 'K', s: 'heart', sym: '♥' }],
+    title: 'คุณเปิดจาก UTG แล้ว BB Call — Flop ออก 8♣7♣5♦ BB Check คุณถือ A♠K♥',
+    desc: 'บอร์ดต่ำและเชื่อมติดกันมาก มีทั้ง Straight Draw และ Flush Draw',
+    options: [
+      { id: 'check', label: 'Check Back', style: 'style-call' },
+      { id: 'bet33', label: 'Bet 33% Pot', style: 'style-raise' },
+      { id: 'bet75', label: 'Bet 75% Pot', style: 'style-raise' }
+    ],
+    correctId: 'check',
+    freqs: 'GTO Mix: Check 82% • Bet 33% (18%) • Bet 75% (0%)',
+    explanation: 'บนบอร์ด 8-7-5 ฝั่ง BB มีความได้เปรียบทั้ง Range และ Nuts (BB มี 96s, 64s, 87s, 75s, 55 เยอะมาก ขณะที่ UTG แทบไม่มีเลย) การ C-Bet ด้วย AK ที่ไม่มี Backdoor Flush Draw จะเสี่ยงโดน Check-Raise ทิ้ง Equity ฟรีๆ GTO จึงให้ Check Back เป็นหลัก'
+  },
+  {
+    category: 'Preflop • BB Defense',
+    villainPos: 'BTN',
+    villainStack: '97.5 BB',
+    villainAction: 'Raise 2.5 BB',
+    heroPos: 'BB (คุณ)',
+    heroStack: '99 BB',
+    pot: '4.0 BB',
+    board: [],
+    heroCards: [{ r: '8', s: 'diamond', sym: '♦' }, { r: '6', s: 'diamond', sym: '♦' }],
+    title: 'BTN เปิด 2.5 BB, SB หมอบ — คุณอยู่ที่ BB ถือ 8♦6♦ ควรทำอย่างไร?',
+    desc: 'คุณต้องจ่ายเพิ่มอีกแค่ 1.5 BB เพื่อชิง Pot รวม 5.5 BB (ต้องการ Equity แค่ ~27%)',
+    options: [
+      { id: 'fold', label: 'Fold (หมอบ)', style: 'style-fold' },
+      { id: 'call', label: 'Call 1.5 BB', style: 'style-call' },
+      { id: '3bet', label: '3-Bet 11 BB', style: 'style-raise' }
+    ],
+    correctId: 'call',
+    freqs: 'GTO Mix: Call 85% • 3-Bet 15% • Fold 0%',
+    explanation: 'ผู้เล่นมือใหม่มักจะหมอบไพ่อย่าง 86s บ่อยเกินไป (Over-folding) แต่ในหลัก GTO คุณได้ Pot Odds ดีมากเมื่ออยู่ BB และ BTN เปิดกว้างถึง ~45% ไพ่ Suited One-Gapper อย่าง 86s สามารถติด Straight/Flush ได้ดีจึงควร Call Defend เกือบ 100% (และผสม 3-Bet บ้างเล็กน้อย)'
+  },
+  {
+    category: 'River • Blocker Bluff Catcher',
+    villainPos: 'BTN',
+    villainStack: '62 BB',
+    villainAction: 'Bet 75% Pot (18 BB)',
+    heroPos: 'BB (คุณ)',
+    heroStack: '62 BB',
+    pot: '42 BB',
+    board: [
+      { r: 'J', s: 'spade', sym: '♠' },
+      { r: '9', s: 'spade', sym: '♠' },
+      { r: '4', s: 'diamond', sym: '♦' },
+      { r: '2', s: 'club', sym: '♣' },
+      { r: '6', s: 'spade', sym: '♠' }
+    ],
+    heroCards: [{ r: 'A', s: 'spade', sym: '♠' }, { r: 'J', s: 'heart', sym: '♥' }],
+    title: 'River ออก 6♠ ครบ Flush — BTN Bet 75% Pot คุณถือ Top Pair (A♠J♥)',
+    desc: 'บอร์ดมีโพดำ 3 ใบ แต่คุณถือ A♠ อยู่ในมือ (Nut Flush Blocker)',
+    options: [
+      { id: 'fold', label: 'Fold (หมอบ)', style: 'style-fold' },
+      { id: 'call', label: 'Call 18 BB', style: 'style-call' },
+      { id: 'raise', label: 'Raise All-in', style: 'style-raise' }
+    ],
+    correctId: 'call',
+    freqs: 'GTO Mix: Call 92% • Fold 8% • Raise 0%',
+    explanation: 'นี่คือพลังของ Blocker ใน GTO! การที่คุณถือ A♠ อยู่กับตัวช่วยตัด Combo ที่คู่แข่งจะถือ Nut Flush ออกไปทั้งหมด ในขณะที่มือคุณยังชนะ Bluff ทุกตัวของคู่แข่ง (เช่น Missed Straight Draw อย่าง QT, T8) จึงเป็น Bluff Catcher เกรด A ที่ต้อง Call'
+  },
+  {
+    category: 'Math • MDF & Overbet',
+    villainPos: 'CO',
+    villainStack: '50 BB',
+    villainAction: 'Overbet 150% Pot (30 BB)',
+    heroPos: 'BB (คุณ)',
+    heroStack: '50 BB',
+    pot: '50 BB',
+    board: [
+      { r: 'A', s: 'diamond', sym: '♦' },
+      { r: 'T', s: 'club', sym: '♣' },
+      { r: '5', s: 'heart', sym: '♥' },
+      { r: '3', s: 'spade', sym: '♠' },
+      { r: '2', s: 'diamond', sym: '♦' }
+    ],
+    heroCards: [{ r: 'T', s: 'heart', sym: '♥' }, { r: '9', s: 'heart', sym: '♥' }],
+    title: 'CO ยิง Overbet 150% Pot บน River — คุณถือคู่กลาง (T♥9♥) ควรทำอย่างไร?',
+    desc: 'ตามสูตร MDF เมื่อเจอ Overbet 150% Pot คุณต้องป้องกันเพียง 40% ของ Range เท่านั้น (สามารถ Fold ได้ถึง 60%)',
+    options: [
+      { id: 'fold', label: 'Fold (หมอบ)', style: 'style-fold' },
+      { id: 'call', label: 'Call 30 BB', style: 'style-call' }
+    ],
+    correctId: 'fold',
+    freqs: 'GTO Mix: Fold 98% • Call 2%',
+    explanation: 'เมื่อคู่แข่งใช้ Sizing ใหญ่ระดับ Overbet (150% Pot) ค่า MDF ของคุณจะลดลงเหลือเพียง 40% เท่านั้น คุณสามารถหมอบไพ่ระดับกลาง-อ่อน (อย่าง Second Pair ที่ไม่มี Blocker ดีๆ) ได้อย่างสบายใจ แล้วเก็บเฉพาะไพ่ Top 40% ของ Range (เช่น Ax ดีๆ, Two Pair+) ไว้ Call เพื่อป้องกันไม่ให้ถูกเอาเปรียบ'
+  }
+];
